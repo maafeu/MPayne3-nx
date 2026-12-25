@@ -1,0 +1,62 @@
+# Hand-named skips of the machine copies (tools/localize_native.py; MPayne3-nx, 2026-12-05): `<function> <label>
+# <statement>`, the statement put right after that label in the copy's running form (and its logged twin; never in the
+# original statements' form), in the generated code's names (ctx.<register> becomes the copy's local; the non-volatile
+# registers are already locals, named rN), as app/src/cpu/hot/prefetch_rules.txt's prefetches. Unlike a prefetch, a
+# skip takes a branch: each rule here takes a branch the guest itself takes, and leaves out guest work whose only effect
+# is undone before anything else can see it. What each rule proves is written above it. SASRT_LOCALIZE_SKIP=0: none.
+#
+# NAME NO OTHER FUNCTION'S ADDRESS IN THESE COMMENTS (no eight hex digits but the rule's own copy): tools/direct_calls.py
+# and other post_codegen steps read every .txt under app/src whole, and an address there counts as a hooked function.
+# The first version of this header named the lock helpers below by address: every call of them in the program went
+# through their weak symbols instead of their bodies (252 generated files and 97 copies changed). docs/MPayne3-notes.md.
+#
+# No rule now (the second, the occlusion test's, and the third pair, the entity lists' look-ahead, are at the end, taken
+# out too). The first one (2026-12-05, commit 7a3c426b): RAGE's job worker's loop (its copy, at the label
+# after the semaphore wait) read a queue's job count before the lock and, when it was 0, stepped to the next queue
+# without the critical section's enter and leave. Exact, and it fired (the workers sleep in their semaphore wait), but
+# in-run A/B target 968 (run SK_ab: the fixed 360, 30 s halves) gave +0.1 % fps and +0.5 % CPU a frame, noise: the
+# workers' lock traffic is mostly the take of the job a producer posted (locked in the guest), not the empty check.
+# Taken out (docs/MPayne3-notes.md, "Runs SK_on (by mistake) and SK_ab"). The rule's text, for a later look:
+#   <copy> <label> { if (<flag byte> != 0u && REX_LOAD_U32(REX_LOAD_U32(((uint32_t)(r30.u32 << 2)) + r26.u32) +
+#   r27.u32) == 0u) { r30 steps as the guest steps it; goto <the loop's head>; } }
+#
+# The occlusion test's depth-rectangle walk (MPayne3-nx, 2026-12-11; in-run A/B target 994, its off half without the
+# rule). The function of this rule ORs, over a rectangle of the hierarchical depth buffer (rows of 64 vectors, two rows
+# and two vectors a step), a per-lane mask "the depth there is behind the object and the sample is inside the
+# rectangle" into four accumulators (v54-v57, all-ones or zero per lane: compare masks ANDed), and returns
+# v1 = (v54 | v55) | (v57 | v56), built at the exit label from those four alone. An OR can only set bits: once every
+# lane of v54 | v55 | v56 | v57 is all-ones, v1 is final, and the rest of the walk changes only its own scratch (the
+# column and row positions v53 / v62 / v63, the compare temporaries, r3 / r6 / r8-r11, ctr, cr0 / cr6, v32 / v63 at
+# the exit), caller-saved registers that its two callers (both in the occlusion test) overwrite before they read them
+# and that nothing past a call may read. So at the head of each row pair the rule goes to the exit when the four lanes
+# are all set: v1, the return, is the same, and the guest's memory is untouched (the walk only reads). The walk was 35 %
+# of the occlusion copy's running samples in run NY_ab (a third of them on its loads), the copy 18 % of the job
+# workers' samples. The rule does not fire on a rectangle with no hit (an object behind the depth buffer): those walk
+# the whole rectangle as before.
+# In-run A/B target 994 (run OC_ab, 2026-12-11, docked, 20 s halves): no measurable gain. The occlusion copies' share
+# of the running samples was 5.94 % in the on reports and 5.69 % in the off ones (moving play; 7.06 against 7.63 %
+# in the still scene), the main thread ran 14.82 against 14.84 ms a frame at 900 draws; the frame at equal draws
+# read -1.5 ms (se 0.6) on 12 samples a side, which the CPU samples do not bear out. How often it fired was not
+# counted. Taken out (docs/MPayne3-notes.md, "Run OC_ab"). Its text, in placeholders (no address here):
+#   <the walk> <its row-pair head> { if (every lane of ctx.v54 | ctx.v55 | ctx.v56 | ctx.v57 is nonzero && <the A/B
+#   word> != 506) goto <its exit, where v1 is built>; }
+#
+# The entity lists' look-ahead (MPayne3-nx, 2026-12-12 evening; in-run A/B target 997 (512 is past the A/B key's
+# range, 0-511: run PF_ab had no A/B); the rules fired only in its OFF
+# halves, so every other run is unchanged). Two update loops walk an array of 1,280-byte entries from the last to the
+# first; before each entry's update calls, a ten-step loop issues the guest's dcbt for the next entry, one per
+# 128-byte line (here two host prefetches each, tools/vec_prefetch_line.py): twenty prefetches in a burst, more than
+# the core's outstanding line fills, so the core stalls on the hints themselves. The two copies' samples on those
+# prefetch instructions were 3.4 % of the main thread's in the docked runs TP_dk2 / TP_dk3. The ten-step loop does
+# nothing but the hint: r10 starts at 0 and steps by 128, ctr counts down to 0 (bdnz: no condition register), r9 is
+# only read, and both registers are written again right after the loop's exit label before anything reads them. The
+# rule at the loop's head leaves the hints out and leaves r10 and ctr as the loop would (r10 + 128 x the count left,
+# the count's low word 0), then goes to that exit. A prefetch is a hint, so the guest's results are the same; what
+# changes is only when the next entry's lines arrive (on demand, in its own update, if not before).
+# Runs PF_ab2 / PF_ab3 (docked, 1785 / 921.6, 20 s halves; NRO 07ab15a9): the rules fired (the two copies' samples on
+# the prefetches fell from about 3.2 % of the main thread to 1.3 % over the run, as half the time ran without them),
+# but the frame at equal draws read +0.17 (se 0.42) and -0.02 ms (se 0.38) for the prefetches kept: +0.07 ms (se 0.28)
+# together, no gain. The stall moved to the next entry's demand misses in its update. Taken out (docs/MPayne3-notes.md,
+# "Runs PF_ab2 and PF_ab3"). Their text, in placeholders (no address here), one rule for each of the two update loops:
+#   <the update loop's function> <its ten-step prefetch loop's head> { if (<the A/B word> == 509) { ctx.r10.s64 =
+#   ctx.r10.s64 + 128 * int64_t(ctr.u32); ctr.u64 = ctr.u64 - ctr.u32; goto <the label after that loop>; } }

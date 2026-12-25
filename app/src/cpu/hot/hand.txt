@@ -1,0 +1,22 @@
+# MPayne3-nx: guest functions with a HAND-WRITTEN native (app/src/cpu/hot/banjo_hand_natives.h).
+#
+#   <address or generated name> [id=<namespace suffix>] [exact=<registers>]
+#
+# Katamari's entries (its addresses) were taken out on 2026-12-03.
+# 2026-12-18 (the sync with the ultimate base at 14672d47, natives/README.md): tools/natives_find.py over this game's image
+# (XDK 2.0.21076) found 29 natives whose function is the same here, instruction for instruction. These 12 have their code in
+# the base's header (namespace n_<id>), so they need only this line; their keys are the base's (banjo_hand_memset,
+# banjo_hand_memcpy, banjo_hand_state_flush; the SDK natives' group switch katamari_sdk_natives_off). The other 17: out/natives_plan.md
+# and docs/MPayne3-notes.md, "Natives from the library".
+82FAB950 id=827E7A40   # C runtime memset (Beautiful Katamari 827E7A40 = banjo-nx's 82C116F0: the same instructions)
+82FAC4F0 id=S827ED660 exact=r3   # C runtime _stricmp (Katamari 827ED660, ported from PGR4 828DB550)
+82FAC8B0 id=82C111C0 exact=r3   # C runtime memcpy (Banjo-Kazooie: Nuts & Bolts 82C111C0)
+82FACDE0 id=S827E7C40 exact=r3,r6   # C runtime strchr (Katamari 827E7C40, from PGR4 828DAF50)
+82FAE2C0 id=S827E7C80 exact=r3   # C runtime strncmp (Katamari 827E7C80, from PGR4 828DAF00)
+82FBECC0 id=S827F4F00 exact=r3   # C runtime status word to code (Katamari 827F4F00, from PGR4 828E6218)
+82FC39C8 id=S827FA7A0 exact=r3   # C runtime mbtowc of the C locale (Katamari 827FA7A0, from PGR4 828F4E30)
+82FC4AD8 id=S827EB198 exact=r3   # C runtime control word translation (Katamari 827EB198, from PGR4 828E1A00)
+8303C550 id=821FBC70 exact=r1,r3   # Direct3D state flush: dirty register words into type-0 packets (Nuts & Bolts 821FBC70)
+83050B50 id=S824C9000   # Direct3D ChunkCopyAligned (Katamari 824C9000, from PGR4 826B2310)
+83051340 id=S824C97F0   # Direct3D ChunkCopyAlignedZ (Katamari 824C97F0, from PGR4 826B2B00)
+830516D0 id=S824C9B80   # Direct3D ChunkCopyAnySrcZ (Katamari 824C9B80, from PGR4 826B2E90)

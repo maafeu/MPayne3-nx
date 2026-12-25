@@ -1,0 +1,15 @@
+# Hand-named look-ahead prefetches of the machine copies (tools/localize_native.py, blur-nx's M-19 of 2026-11-13):
+# `<function> <label> <statement>`, the statement put right after that label in the copy's running form (and its
+# logged twin; never in the original statements' form), in the generated code's names (ctx.<register> becomes the
+# copy's local; the non-volatile registers are already locals, named rN). A prefetch is a hint: it cannot fault and
+# changes no state. A load a statement makes must be one the guest could make there. SASRT_LOCALIZE_PREFETCH=0: none.
+#
+# MPayne3-nx (2026-12-04, 22:30): sub_82953018's loop over 32-byte entries (r24 = entry + 24, the entry's object
+# pointer at entry + 12, the entries left in the stack word at r1 + 116, counting down to 0, the current one included).
+# Each entry's object is cold: the guest's own dcbt of it comes right before its first load (object + 40), and that
+# load held 255 of the copy's 635 samples in run MS_new1 (NRO 2e19ad98), about 4 % of a core. The object two entries
+# ahead is prefetched here, the same 128-byte line the guest's dcbt asks for, while two more entries are left (the
+# load of that entry's pointer is the one the guest makes two iterations later).
+# (2026-12-05) In-run A/B target 969 (banjo_renut_ab_target): no prefetch in its "off" half. Two optimised NROs differ by
+# about 1 % in inlining alone (docs/MPayne3-notes.md, runs PF_*), so the rule is judged in one NRO.
+82953018 loc_829530D0 { if (REX_LOAD_D_U32(ctx.r1.u32, 116) > 2u && ::banjo::renut_gpu::g_ab_off.load(std::memory_order_relaxed) != 969) REX_PREFETCH(REX_LOAD_D_U32(r24.u32, 52), 0); }

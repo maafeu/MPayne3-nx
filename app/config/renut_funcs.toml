@@ -1,0 +1,81 @@
+# MPayne3-nx: named functions and function boundaries of Max Payne 3 (docs/MPayne3-notes.md, "Code generation").
+# Katamari's entries (its addresses) were taken out on 2026-12-03.
+[functions]
+# First codegen (2026-12-03): six "target not in any function", each a complete function reached only by a tail
+# branch (`b`) from another function, after its neighbour's blr / bctr (tools/ppc_dis.py on out/renut_image.bin):
+#   0x82A360E8 from 0x82828D34 (`cmplwi cr6,r3,0; beqlr cr6; b`): `stfs f1,276(r3); blr` (a float setter).
+#   0x82E45660 from 0x82E42068: `lwz r11,64(r3); rlwinm r10,r4,2,0,29; lwzx r3,r11,r10; b 0x82E48490` (a table
+#     accessor tail-calling on), ending where the next one starts.
+#   0x82E45670 from 0x82E42F88: `lwz r10,64(r3); rlwinm; lwzx r9; cmplwi; bne; li r3,0; blr; ... stw r5,6056(r11)`.
+#   0x82886CC8 from 0x82686580 (`lwz r11,12(r3); lfs f1,0(r11); b`): float code storing to 0x83127FB8 (a global).
+#   0x828C1728 from 0x82497250 (`lis r11,0x8357; addi r3,r11,28752; b`): a loop over a table at r4+64 (`blelr`,
+#     `mtctr`).
+#   0x821F4AC8 from 0x8269D4D0: `lis r10,0x831D; li r11,1; stb r11,18941(r10); blr` (sets a global flag; its
+#     sibling 0x821F4AD8 clears it).
+"0x82A360E8" = { end = 0x82A360F0 }
+"0x82E45660" = { end = 0x82E45670 }
+"0x82E45670" = { }
+"0x82886CC8" = { }
+"0x828C1728" = { }
+"0x821F4AC8" = { end = 0x821F4AD8 }
+# First PC run (2026-12-03, 05:08): "[FATAL] Call to invalid or unregistered function at guest address 0x83081DE8" from
+# _cinit's C++ initializer loop (0x821E1B04 `bctrl`, the table 0x830D5C10..0x830DB4F0 read from 0x821E1AD0). Of its
+# 4,079 entries 7 were not functions (scratchpad init_tables.py): static initializers of 8 words (`lis; lis; lis;
+# addi; addi; addi; li r6,N; b 0x82C938B8`), each right after its neighbour's tail `b`, so codegen ran them into it.
+"0x83081DE8" = { }
+"0x83081E08" = { }
+"0x830826E8" = { }
+"0x83082708" = { }
+"0x83082768" = { }
+"0x83088878" = { }
+"0x83088B50" = { }
+# The same check over every data word of the image (scratchpad data_code_ptrs.py): 71 code addresses held in data that
+# are not functions and follow a `b` / `blr` / `bctr`. Taken here: the ones held in vtables / callback tables (0x8210xxxx,
+# 0x831017A4) that start a function: `this`-adjusting thunks (`addi r3,r3,-4 / -8 / -16; b`) and member functions
+# whose first instructions read r3 / r4. Left out: the SEH scope tables' __except jump targets (0x821806F0..0x82180B80:
+# count, then begin, end, filter, target), the restgpr entry points named by .pdata (0x821CFxxx), padding words, and
+# five addresses in data at 0x838xxxxx that land mid-function (registers used without being set: 0x82790278,
+# 0x82D0B2D0, 0x82D0E974, 0x82E40914; a case label or a coincidence).
+"0x8263B308" = { }
+"0x82FCB410" = { }
+"0x82FD24F8" = { }
+"0x82FD2500" = { }
+"0x82FD2558" = { }
+"0x82FD78C0" = { }
+"0x82FD78C8" = { }
+"0x82FD78D0" = { }
+"0x82FD78D8" = { }
+"0x82FD78E0" = { }
+"0x82FD78E8" = { }
+"0x82FD78F8" = { }
+"0x82FD7900" = { }
+"0x82FD7908" = { }
+"0x82FD7910" = { }
+"0x82FD7918" = { }
+"0x82FD7920" = { }
+"0x82FD8CA8" = { }
+"0x82FD8CB0" = { }
+"0x82FD8CB8" = { }
+"0x82FD8CC0" = { }
+"0x82FD8CC8" = { }
+"0x82FD9420" = { }
+"0x82FDA188" = { }
+"0x82FDDD00" = { }
+"0x82FEB840" = { }
+"0x82FEBD48" = { }
+"0x82FEBD50" = { }
+"0x82FED560" = { }
+# The register diet (2026-12-03, non_volatile_as_local): XDK runtime routines that hand values back to their caller in
+# non-volatile registers without saving them (tools/nonvolatile_clobber_scan.py --callers on code generated without
+# the option). With locals their writes would stay in their own locals; share_registers makes them work on ctx and
+# their callers take r/f/v back after the call. None calls a __save*/__rest* helper (whose calls a share_registers
+# function elides), so nothing else changes in them.
+#   0x82FC5E54: loads r24-r26, r28-r30 from r31's structure for its caller (0x82FC5D00 `bl`; `cmpwi cr6,r25,0` next).
+#   0x82FC5BB0 (r29), 0x82FC02EC / 0x82FC02C0 / 0x82FAFA68 (r27): the same shape, each called from its neighbour.
+#   0x82FC1F4C: reloads r14-r31 / f14-f31 from a context record (the unwind's restore; no direct caller).
+"0x82FAFA68" = { share_registers = true }
+"0x82FC02C0" = { share_registers = true }
+"0x82FC02EC" = { share_registers = true }
+"0x82FC1F4C" = { share_registers = true }
+"0x82FC5BB0" = { share_registers = true }
+"0x82FC5E54" = { share_registers = true }

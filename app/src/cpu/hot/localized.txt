@@ -1,0 +1,3 @@
+# MPayne3-nx: the localized native copies (tools/localize_native.py --list; the base's optimising-functions.md).
+# A line is "<address> [options] <what>". Katamari's list (its addresses) was taken out on 2026-12-03; this game's
+# come from its own profiles (PC, Ryujinx, then the console).

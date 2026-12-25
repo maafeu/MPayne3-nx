@@ -1,0 +1,258 @@
+# MPayne3-nx: indirect call promotions (none until a PC census of this game: tools/indirect_promotions.py --census)
+# Refilled by tools/indirect_promotions.py --merge from indirect_census.txt: the old promotions kept, the census's targets chained after a site's own (three at most).
+821F0CB8 0 82569DC0 825155D8   # census indirect_census.txt
+8220C4B8 0 82653BD8 8297EFE8   # census indirect_census.txt
+822126D0 1000 8229EED0   # census indirect_census.txt
+822611C8 0 8226DC30 82263998   # census indirect_census.txt
+82261260 0 822613E8 822611C8   # census indirect_census.txt
+822613E8 0 8226DC30   # census indirect_census.txt
+82261720 0 822620C0   # census indirect_census.txt
+82261970 1000 82267940 82261970   # census indirect_census.txt
+82261998 0 822679C8 82261998   # census indirect_census.txt
+82261A10 1000 82262768 82261A10   # census indirect_census.txt
+82261A38 0 822627A0 82261A38   # census indirect_census.txt
+82261AD8 0 82267A98 82261AD8   # census indirect_census.txt
+82261BE0 1000 82267AF8 82261BE0   # census indirect_census.txt
+82261C98 0 822628D8 82261C98   # census indirect_census.txt
+82261F00 0 8225ED80 82261F00   # census indirect_census.txt
+82267940 0 82D5ED18   # census indirect_census.txt
+822679C8 0 82D5ED18   # census indirect_census.txt
+82267A98 0 82D5ED18   # census indirect_census.txt
+8226D8B8 4 82267940 82261970   # census indirect_census.txt
+8226D8B8 5 822679C8 82261998   # census indirect_census.txt
+8226D8B8 6 82262768 82261A10   # census indirect_census.txt
+8226D8B8 7 822627A0 82261A38   # census indirect_census.txt
+8226E5D0 0 8225ED80 82261F00   # census indirect_census.txt
+8226E5D0 12 822627A0 82261A38   # census indirect_census.txt
+8226E5D0 17 822628D8 82261C98   # census indirect_census.txt
+8226E5D0 19 8225ED80 82261F00   # census indirect_census.txt
+8226F520 1 8226E5D0 8226F520   # census indirect_census.txt
+822865E8 0 82BFAEA0   # census indirect_census.txt
+823319E0 0 82D98E08   # census indirect_census.txt
+823319E0 3 82DB4AA8   # census indirect_census.txt
+823319E0 4 82D98E08   # census indirect_census.txt
+82332150 3 82DB4AA8   # census indirect_census.txt
+82368AF8 0 82627168   # census indirect_census.txt
+82368AF8 1 82622930   # census indirect_census.txt
+82368AF8 2 82628678   # census indirect_census.txt
+82375750 0 826293F8   # census indirect_census.txt
+8238EDC8 0 8238EAE0   # census indirect_census.txt
+8238EDC8 1 8238EAD8   # census indirect_census.txt
+823905D8 0 82390690   # census indirect_census.txt
+82390890 1 824D70A0   # census indirect_census.txt
+823B81E0 1000 82498300   # census indirect_census.txt
+823CF510 0 82DA6358   # census indirect_census.txt
+823CF510 1 82DA6360   # census indirect_census.txt
+823CF510 2 82DA83E0   # census indirect_census.txt
+823CF510 3 82DA64E8   # census indirect_census.txt
+8240E6A8 0 8256B498 828CDB30   # census indirect_census.txt
+82461E88 0 829534B8   # census indirect_census.txt
+824A5288 0 827EFB08 827F0740   # census indirect_census.txt
+824A5288 1 827F1188 827EFD98   # census indirect_census.txt
+824BE488 0 821E5760   # census indirect_census.txt
+824ED8C0 1000 8246ACB8 82D9DA48 82DA1ED0   # census indirect_census.txt
+824F3F98 1000 82653BD8   # census indirect_census.txt
+8250DAC8 0 8225F5A8   # census indirect_census.txt
+82515F30 5 82DB4A88   # census indirect_census.txt
+82515F30 6 82DB4A88   # census indirect_census.txt
+82515F30 8 82DB4AD0   # census indirect_census.txt
+82555348 0 822FC750   # census indirect_census.txt
+82555348 1 8220C3F0 8237D458   # census indirect_census.txt
+82555348 4 8225F5A8 8250D128   # census indirect_census.txt
+825565B0 0 825581A0 8236C790   # census indirect_census.txt
+82558540 0 8220C3F0   # census indirect_census.txt
+8256B250 0 8237D458 8220C3F0 822FC6E8   # census indirect_census.txt
+8256B498 0 8237D458 8220C3F0   # census indirect_census.txt
+8256B898 0 8220C3F0 8237D458   # census indirect_census.txt
+8256BEB8 0 8220C3F0   # census indirect_census.txt
+8256BEB8 1 8220C3F0   # census indirect_census.txt
+8256BEB8 2 82B78E38   # census indirect_census.txt
+8256CCB0 2 82DB4AA8   # census indirect_census.txt
+82621E58 1000 823BFC80 82BB94E8   # census indirect_census.txt
+82628678 0 82553FC8   # census indirect_census.txt
+82653BD8 2 82553FC8   # census indirect_census.txt
+82653BD8 4 8237D460   # census indirect_census.txt
+827F55F0 0 8237D460   # census indirect_census.txt
+828596A8 1000 8225BDF0   # census indirect_census.txt
+828ABF30 0 8225BC78   # census indirect_census.txt
+828ABF30 1 8225BC88   # census indirect_census.txt
+828CDB30 0 828CF288   # census indirect_census.txt
+828CE060 0 82653AF8   # census indirect_census.txt
+828CE060 1 8220C3F0   # census indirect_census.txt
+828CF208 0 8231EBC8   # census indirect_census.txt
+828CF288 0 8231EBC8   # census indirect_census.txt
+828CF288 1 82569B38   # census indirect_census.txt
+82937B78 0 8256B250   # census indirect_census.txt
+829388F8 0 8229EED0   # census indirect_census.txt
+82938EF0 0 822126D0   # census indirect_census.txt
+8294C368 0 8283CF70   # census indirect_census.txt
+82976180 2 8256B498 82208EC8   # census indirect_census.txt
+82976A38 5 8220CB10 82485C98   # census indirect_census.txt
+82A5DDF8 0 82899EC0   # census indirect_census.txt
+82AB09B0 0 82AAD848   # census indirect_census.txt
+82AB09B0 1 82AB0B18 82AB0DB0   # census indirect_census.txt
+82AB10B8 0 82AAEED0   # census indirect_census.txt
+82B61068 0 82DA1F20   # census indirect_census.txt
+82B61498 3 82899EC0   # census indirect_census.txt
+82B757B0 0 82B7B520   # census indirect_census.txt
+82B80E88 1 82B7E6F8   # census indirect_census.txt
+82BD1E38 1 82DB4A88   # census indirect_census.txt
+82BEBDC0 0 82BECAD8   # census indirect_census.txt
+82BECAD8 0 82BEE070   # census indirect_census.txt
+82BEE1E0 0 82BCFDD8 82BD1A20   # census indirect_census.txt
+82BF73D8 1000 82F41FB0   # census indirect_census.txt
+82C00520 0 82BFC490 82BFAEA0   # census indirect_census.txt
+82C04068 0 82FD8C88   # census indirect_census.txt
+82C11FA0 1000 82C11FA0 82C336E0   # census indirect_census.txt
+82C12C68 1000 82C20F20   # census indirect_census.txt
+82C18728 0 82C2BCA0 82C30EF0 82C30630   # census indirect_census.txt
+82C26448 0 82C25C30   # census indirect_census.txt
+82C29448 0 82C28858 82C2A2F0   # census indirect_census.txt
+82C2B3F0 6 82C3FA80   # census indirect_census.txt
+82C2B3F0 7 82C3EB18   # census indirect_census.txt
+82C2B3F0 8 82C3E028   # census indirect_census.txt
+82C2BCA0 0 82C30EF0 82C2C130   # census indirect_census.txt
+82C2EEE0 0 82C1E988   # census indirect_census.txt
+82C30EF0 0 82FD8C70   # census indirect_census.txt
+82C3E088 1 82FD1718   # census indirect_census.txt
+82C3E330 0 82FD4B30   # census indirect_census.txt
+82C3EB18 0 82C3DFD8   # census indirect_census.txt
+82C3EE98 0 82FD8C70   # census indirect_census.txt
+82C3EE98 1 82FD8C88   # census indirect_census.txt
+82C3EE98 2 82FD8C88   # census indirect_census.txt
+82C3EE98 3 82FD8C88   # census indirect_census.txt
+82C3FA80 0 82FD4B30   # census indirect_census.txt
+82C62430 0 821E0100   # census indirect_census.txt
+82C62430 1 82C62D18   # census indirect_census.txt
+82C64848 1000 82C62430   # census indirect_census.txt
+82C64938 0 82C610D8   # census indirect_census.txt
+82C64938 1 82C62550   # census indirect_census.txt
+82D41B88 1000 82899EC0   # census indirect_census.txt
+82D557B0 0 82D55990   # census indirect_census.txt
+82D55990 1000 82899EC0   # census indirect_census.txt
+82D56B60 0 829B9D48   # census indirect_census.txt
+82D56D70 0 829B9D48   # census indirect_census.txt
+82D56D70 1 82D7ACE0   # census indirect_census.txt
+82D57AD8 0 82D5F020   # census indirect_census.txt
+82D60D80 0 82D63938   # census indirect_census.txt
+82D625D0 0 82D622C0   # census indirect_census.txt
+82D65000 1 82D7ABD0   # census indirect_census.txt
+82D67398 1 82D66A00   # census indirect_census.txt
+82D68228 1000 82D7B510   # census indirect_census.txt
+82D68818 1000 82D7AAB8   # census indirect_census.txt
+82D6A6A8 1000 82D7B2F8   # census indirect_census.txt
+82D6D510 0 82D6EC30   # census indirect_census.txt
+82D6E240 0 82D6F538   # census indirect_census.txt
+82D6E3B0 1 82D6FB48   # census indirect_census.txt
+82D6EC30 0 82D6E3B0   # census indirect_census.txt
+82D6EC30 1 82D6FB48   # census indirect_census.txt
+82D6EC30 2 82D6FB48   # census indirect_census.txt
+82D6F538 0 82D73328 82D74950 82D6D510   # census indirect_census.txt
+82D72BA8 0 82D71538 82D6DD38   # census indirect_census.txt
+82D73328 0 82D6DD38   # census indirect_census.txt
+82D73328 2 82D73328   # census indirect_census.txt
+82D78D28 1000 82D7B950   # census indirect_census.txt
+82D798A0 0 82D79CE8   # census indirect_census.txt
+82D79CE8 0 82D7FB68   # census indirect_census.txt
+82D79CE8 1 82D79DB0   # census indirect_census.txt
+82D7BFF8 0 82283DF0   # census indirect_census.txt
+82D7BFF8 1 82283DF0 82D66DB0   # census indirect_census.txt
+82D800B8 1000 82D7B648   # census indirect_census.txt
+82D80950 1 82D7BBC8   # census indirect_census.txt
+82D98D38 0 82D98C80   # census indirect_census.txt
+82D98E08 0 82D98E88   # census indirect_census.txt
+82DA2468 1000 82D98C80   # census indirect_census.txt
+82DA2488 1000 82D98D38   # census indirect_census.txt
+82DA24A8 0 82DA1F20   # census indirect_census.txt
+82DA24A8 1 82DA1F20   # census indirect_census.txt
+82DA24A8 2 82DA1F20   # census indirect_census.txt
+82DA64E8 5 82DA8640   # census indirect_census.txt
+82DA64E8 6 82DA7DA0   # census indirect_census.txt
+82DA83E0 0 82DA6360   # census indirect_census.txt
+82DA83E0 1 82DA6358   # census indirect_census.txt
+82DB5958 0 82DA1F20   # census indirect_census.txt
+82DB5B88 0 82DA1F20   # census indirect_census.txt
+82E49498 0 8250D128   # census indirect_census.txt
+82E49498 1 8250D128   # census indirect_census.txt
+82E9BCF8 0 82E9C228   # census indirect_census.txt
+82E9BCF8 1 82E9C228   # census indirect_census.txt
+82F09CB8 1000 82F08ED8   # census indirect_census.txt
+82F0EAE8 1 82F09CB8   # census indirect_census.txt
+82F0EAE8 2 82F09CB8   # census indirect_census.txt
+82F2EC20 0 82F2C2A0   # census indirect_census.txt
+82F6D258 1000 82F42848   # census indirect_census.txt
+82F6D268 1000 82F423C8   # census indirect_census.txt
+82F6D2A8 1000 82F425A0   # census indirect_census.txt
+82F7C808 0 82F3BEB8   # census indirect_census.txt
+82F7C808 1 82F3CB60   # census indirect_census.txt
+82F7C808 2 82BF73D8   # census indirect_census.txt
+82F7C808 3 82F6D268   # census indirect_census.txt
+82F9FB98 0 82FA25F0 82FA0238 82FA7858   # census indirect_census.txt
+82F9FB98 2 829F9C70   # census indirect_census.txt
+82F9FC38 0 82FA25F0 82FA0238 82FA7858   # census indirect_census.txt
+82F9FC38 2 829F9C80   # census indirect_census.txt
+82F9FED8 1 8225BBE8   # census indirect_census.txt
+82FA00C0 1 8225BC30   # census indirect_census.txt
+82FA0198 0 82FA0888   # census indirect_census.txt
+82FA0198 1 8225BC88   # census indirect_census.txt
+82FA0238 0 82FA0BA0   # census indirect_census.txt
+82FA0238 1 82F9F0B0   # census indirect_census.txt
+82FA02E0 0 82F9FED8 82FA77D8   # census indirect_census.txt
+82FA02E0 1 82FA00C0 82FA7818   # census indirect_census.txt
+82FA02E0 2 82FA25F0 82FA0238 82FA7858   # census indirect_census.txt
+82FA0888 0 829B6D30   # census indirect_census.txt
+82FA0BA0 0 829B6D30   # census indirect_census.txt
+82FA0BA0 7 829F9C68   # census indirect_census.txt
+82FA0BA0 8 829F9C78   # census indirect_census.txt
+82FA0BA0 13 829F9C68   # census indirect_census.txt
+82FA2C20 0 8225BD50   # census indirect_census.txt
+82FA2C20 1 8225BD40   # census indirect_census.txt
+82FA2C20 2 828596A8   # census indirect_census.txt
+82FA2C20 4 8225BB58   # census indirect_census.txt
+82FA2D28 1 8225BD40   # census indirect_census.txt
+82FA2D28 2 8225BDF0   # census indirect_census.txt
+82FA2D28 5 8225BDC0   # census indirect_census.txt
+82FA2E80 0 8225BD98   # census indirect_census.txt
+82FA2E80 1 8225BD50   # census indirect_census.txt
+82FA2E80 2 8225BD40   # census indirect_census.txt
+82FA2E80 3 8225BDF0   # census indirect_census.txt
+82FA3440 0 8225BD50   # census indirect_census.txt
+82FA3440 1 828596A8   # census indirect_census.txt
+82FA3440 2 82FA3440 82FA7EB8   # census indirect_census.txt
+82FA7728 0 8249E4A0   # census indirect_census.txt
+82FC6C10 0 82F08ED8   # census indirect_census.txt
+82FD1240 0 82FDDF90 82FDDAE8 82C04560   # census indirect_census.txt
+82FD1290 1000 82FEB6C8   # census indirect_census.txt
+82FD1718 0 82FC9010   # census indirect_census.txt
+82FD1718 1 82FEBA98   # census indirect_census.txt
+82FD1718 2 82FC9028   # census indirect_census.txt
+82FD4B30 0 82FC9010   # census indirect_census.txt
+82FD4B30 1 82FEBC58   # census indirect_census.txt
+82FD4B30 2 82FC9028   # census indirect_census.txt
+82FD54E8 0 82FEBF78   # census indirect_census.txt
+82FDC130 2 82FCD0E0   # census indirect_census.txt
+82FDC130 4 82FCD0E0   # census indirect_census.txt
+82FDE268 1000 82FEB6C8   # census indirect_census.txt
+82FDF300 0 82FC9010   # census indirect_census.txt
+82FDF300 1 82FC9028   # census indirect_census.txt
+82FDF4A8 0 82FC9010   # census indirect_census.txt
+82FDF4A8 1 82FC9028   # census indirect_census.txt
+82FE9CC0 0 82A03A20   # census indirect_census.txt
+82FE9CC0 1 82FC9028   # census indirect_census.txt
+82FE9CC0 2 83005F90 83007E70   # census indirect_census.txt
+82FE9CC0 3 82FC9010   # census indirect_census.txt
+82FE9CC0 4 82FC9028   # census indirect_census.txt
+82FEB038 0 83005B88   # census indirect_census.txt
+82FEB038 1 83005B88   # census indirect_census.txt
+82FEBC58 0 82FC9010   # census indirect_census.txt
+82FEBC58 1 82FC9028   # census indirect_census.txt
+82FEC9C8 1 830080C8 830065E8   # census indirect_census.txt
+82FED308 0 82FEC9C8 82FEBE30   # census indirect_census.txt
+830065E8 1000 82FDA958   # census indirect_census.txt
+83006A88 1000 82FD6528   # census indirect_census.txt
+830072B0 0 82FD4A48   # census indirect_census.txt
+83007E70 0 82FDA988   # census indirect_census.txt
+83007E70 2 83005B88   # census indirect_census.txt
+83007E70 4 82FDAA70   # census indirect_census.txt
+83007E70 5 82FD4A10   # census indirect_census.txt
+830080C8 1000 82FC6C10 82FDBDD0   # census indirect_census.txt

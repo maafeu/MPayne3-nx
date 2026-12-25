@@ -1,0 +1,158 @@
+# Prefetch rules (tools/prefetch_ahead.py), found by tools/prefetch_tune.py on a trace of this game.
+829530D0 array 32 40    # sub_82953018 lwz r28,-12(r24): without it +0.50 % of the cycles
+82C1D7FC ahead 128    # sub_82C1D7F0 lhz r11,80(r3): without it +0.11 % of the cycles
+83005FFC lines 0 72 188 268    # sub_83005F90 lwz r29,8(r31): without it +0.09 % of the cycles
+82FE9D80 ahead -128    # sub_82FE9CC0 lwz r11,0(r29): without it +0.06 % of the cycles
+82DB9840 lines 16 64    # sub_82DB9828 lwz r5,4(r11): without it +0.06 % of the cycles
+82FEC9E4 lines 116 260    # sub_82FEC9C8 lwz r3,4(r3): without it +0.05 % of the cycles
+83007F0C lines 348 388 428    # sub_83007E70 lwz r11,268(r31): without it +0.05 % of the cycles
+83006014 ahead -64    # sub_83005F90 lwz r9,0(r11): without it +0.04 % of the cycles
+82FDC57C lines 8    # sub_82FDC130 lwz r11,176(r31): without it +0.04 % of the cycles
+82FD839C ahead 64f    # sub_82FD8348 lwz r11,4(r9): without it +0.03 % of the cycles
+82FD55B4 lines 148    # sub_82FD54E8 lwz r3,184(r28): without it +0.02 % of the cycles
+82FDF4F8 via 28 20 23    # sub_82FDEFB8 lwz r3,20(r3): without it +0.02 % of the cycles
+823323C0 lines 64 8    # sub_82332150 lwzx r26,r29,r31: without it +0.02 % of the cycles
+82DB9AB0 lines 4 80    # sub_82DB9A98 lwz r5,4(r11): without it +0.02 % of the cycles
+82DB7D00 lines 136 32    # sub_82DB7CC0 lwz r11,16(r29): without it +0.02 % of the cycles
+82FDF4F8 lines 108    # sub_82FDEFB8 lwz r3,20(r3): without it +0.02 % of the cycles
+82FE9D0C ahead 64    # sub_82FE9CC0 lwz r11,0(r29): without it +0.02 % of the cycles
+82FF1390 lines 24 74    # sub_82FF1360 lwz r27,0(r3): without it +0.01 % of the cycles
+82C3F068 via 384 92 52    # sub_82FDF300 lwz r3,88(r31): without it +0.01 % of the cycles
+82FDF4F8 array 56 20    # sub_82FDEFB8 lwz r3,20(r3): without it +0.01 % of the cycles
+83006010 ahead -64    # sub_83005F90 lwz r6,0(r29): without it +0.01 % of the cycles
+82C3F068 array 768 92    # sub_82FDF300 lwz r3,88(r31): without it +0.01 % of the cycles
+82330E40 ahead 64    # sub_82330E28 lwz r10,0(r11): without it +0.00 % of the cycles
+82653FC8 lines 16    # sub_82653F60 lwz r29,8(r25): without it +0.00 % of the cycles
+82FED324 ahead 192    # sub_82FED308 lwz r11,0(r3): without it +0.00 % of the cycles
+82FD9F74 ahead 64    # sub_82FD9F40 lwz r10,0(r11): without it +0.00 % of the cycles
+82DB7C90 ahead -64    # sub_82DB7C30 lbz r4,0(r11): without it +0.00 % of the cycles
+82DB7CE4 ahead 256    # sub_82DB7CC0 lwz r11,16(r3): without it +0.00 % of the cycles
+82DAC194 ahead -64    # sub_82DAC148 lwz r11,8(r5): without it +0.00 % of the cycles
+8256AA30 lines 48f    # sub_8256AA20 lwz r11,32(r3): without it -0.00 % of the cycles
+82DB7D18 ahead 192    # sub_82DB7CC0 lbz r8,0(r11): without it -0.00 % of the cycles
+82332534 lines 660 488 28f 80f 264f 296f 200f 356f 784f    # sub_82332150 lwz r31,396(r1): without it -0.00 % of the cycles
+82DAAF3C lines 140    # sub_82DAAEF8 lwz r10,0(r4): without it -0.00 % of the cycles
+82D98DBC ahead 64    # sub_82D98D38 ldu r10,8(r11): without it -0.04 % of the cycles
+821F4EC4 trail    # sub_821F4E80 lwz r3,4(r4)
+822005E8 trail    # sub_82200298 lhz r11,102(r11)
+82200B78 trail    # sub_82200A58 lhz r9,102(r11)
+82201F48 trail    # sub_82201F00 lbz r11,99(r31)
+82202180 trail    # sub_82202118 lhz r11,102(r31)
+822021AC trail    # sub_82202118 lwz r11,0(r11)
+8220AC08 trail    # sub_8220ABF8 lwz r11,124(r4)
+8220C524 trail    # sub_8220C4B8 lwz r11,0(r3)
+82213BCC trail    # sub_82213A08 lwz r11,948(r31)
+82217520 trail    # sub_822174E0 lwz r9,0(r3)
+82217544 trail    # sub_822174E0 lwz r3,396(r31)
+82218DF8 trail    # sub_82218D48 lhz r11,28(r31)
+82218E64 trail    # sub_82218D48 lhz r11,28(r31)
+82247FE0 trail    # sub_82247C18 lwz r11,128(r3)
+822672C4 trail    # sub_82266F00 lfs f0,16(r3)
+8226D8E4 trail    # sub_8226D8B8 lwz r9,60(r3)
+8226E658 trail    # sub_8226E5D0 lwz r29,28(r3)
+8229CF5C trail    # sub_8229CF48 lwz r11,40(r3)
+8229D3DC trail    # sub_8229D338 lwz r9,12(r10)
+8229D3E0 trail    # sub_8229D338 lwz r11,116(r9)
+8229D3E4 trail    # sub_8229D338 lfs f13,52(r11)
+822A0644 trail    # sub_8229FEE0 lwz r11,0(r31)
+822FBFB4 trail    # sub_822FBF30 lwz r11,8(r30)
+82331B14 trail    # sub_823319E0 lwz r11,64(r27)
+82331B30 trail    # sub_823319E0 lwz r7,0(r11)
+823905E8 trail    # sub_823905D8 lbz r11,446(r3)
+823ECBEC trail    # sub_823ECBB8 lwz r10,4(r3)
+823ECBF0 trail    # sub_823ECBB8 lbz r8,0(r10)
+82482770 trail    # sub_82482738 lbz r11,608(r11)
+82487950 trail    # sub_82487928 lwz r11,1008(r3)
+82514A0C trail    # sub_82514A00 lwz r11,28(r3)
+82515FA4 trail    # sub_82515F30 lwz r30,0(r11)
+82518B98 trail    # sub_82518AC0 lwz r11,64(r28)
+82569E08 trail    # sub_82569DF0 lwz r3,144(r3)
+82569E20 trail    # sub_82569DF0 lbz r11,606(r3)
+8256B4EC trail    # sub_8256B498 lwz r9,12(r11)
+8256B4F0 trail    # sub_8256B498 lvx128 v127,r9,r10
+82580108 trail    # sub_825800E8 lwz r4,0(r31)
+82580130 trail    # sub_825800E8 lwz r11,24(r3)
+82591A84 trail    # sub_82591A78 lwz r28,136(r3)
+82591DF0 trail    # sub_82591DD0 lwzx r10,r30,r3
+82609D9C trail    # sub_82609D90 lwz r10,0(r11)
+82666120 trail    # sub_826660D0 lwz r10,0(r11)
+826661AC trail    # sub_826660D0 ld r9,8(r11)
+826661B8 trail    # sub_826660D0 lwz r10,16(r11)
+827EE868 trail    # sub_827EE828 lwzx r8,r27,r30
+828CD988 trail    # sub_828CD958 lwz r3,1232(r31)
+828CE120 trail    # sub_828CE060 lwz r4,396(r27)
+828CF21C trail    # sub_828CF208 lhz r11,102(r4)
+828D0688 trail    # sub_828D0610 lvx128 v63,r3,r11
+82937DF4 trail    # sub_82937DE0 lwz r11,44(r4)
+829874EC trail    # sub_829874E0 lhz r11,102(r4)
+82A03A20 trail    # sub_82A03A20 lwz r3,104(r3)
+82C00544 trail    # sub_82C00520 lfs f31,20(r3)
+82C614E8 trail    # sub_82C613C0 lwz r27,20(r27)
+82C6345C trail    # sub_82C63458 lwz r11,0(r4)
+82CBF17C trail    # sub_82CBF148 lbz r4,1(r11)
+82D39734 trail    # sub_82D39708 lwz r9,44(r10)
+82D45B88 trail    # sub_82D45B70 lwzx r3,r11,r10
+82D56BD0 trail    # sub_82D56B60 lfs f0,36(r9)
+82D581E4 trail    # sub_82D58140 lwz r11,0(r3)
+82D5E304 trail    # sub_82D5E2E0 lwz r11,0(r3)
+82D60D14 trail    # sub_82D60D00 lbz r11,20(r3)
+82DB5C2C trail    # sub_82DB5B88 lwz r9,32(r10)
+82DB9830 trail    # sub_82DB9828 lwz r11,0(r3)
+82DBA210 trail    # sub_82DBA210 lwz r10,4(r3)
+82F11634 trail    # sub_82F115F8 lhz r30,24(r11)
+82F117B4 trail    # sub_82F11758 lhz r11,24(r9)
+82F23B34 trail    # sub_82F23A78 lbz r11,14(r31)
+82F8B6DC trail    # sub_82F8A178 lwz r11,0(r29)
+82FA2C3C trail    # sub_82FA2C20 lwz r11,0(r31)
+82FA2C44 trail    # sub_82FA2C20 lwz r10,312(r11)
+82FC6D78 trail    # sub_82FC6D78 lwz r10,60(r3)
+82FD55C0 trail    # sub_82FD54E8 lwz r11,0(r3)
+82FD6338 trail    # sub_82FD6278 lwz r11,16(r11)
+82FD63A0 trail    # sub_82FD6388 lwz r11,104(r3)
+82FD63A4 trail    # sub_82FD6388 lwz r10,528(r3)
+82FD63D8 trail    # sub_82FD6388 lwz r11,492(r31)
+82FD7CF0 trail    # sub_82FD7CF0 lwz r11,4(r3)
+82FD7D58 trail    # sub_82FD7CF0 lhz r9,82(r8)
+82FD839C trail    # sub_82FD8348 lwz r11,4(r9)
+82FD83DC trail    # sub_82FD8348 lvx128 v63,r0,r10
+82FDA95C trail    # sub_82FDA958 lfs f13,56(r3)
+82FDA988 trail    # sub_82FDA988 lwz r9,56(r3)
+82FDBEC4 trail    # sub_82FDBDD0 lwz r3,16(r10)
+82FDC140 trail    # sub_82FDC130 lwz r11,188(r3)
+82FDC174 trail    # sub_82FDC130 lwz r11,268(r31)
+82FDC1AC trail    # sub_82FDC130 lwz r27,224(r31)
+82FE95E0 trail    # sub_82FE95A8 lwz r9,4(r9)
+82FE9604 trail    # sub_82FE95A8 lwz r10,56(r8)
+82FE9D0C trail    # sub_82FE9CC0 lwz r11,0(r29)
+82FE9D14 trail    # sub_82FE9CC0 lwz r11,12(r11)
+82FE9D48 trail    # sub_82FE9CC0 lwz r11,4(r11)
+82FE9D80 trail    # sub_82FE9CC0 lwz r11,0(r29)
+82FEBFAC trail    # sub_82FEBF78 lwz r10,64(r29)
+82FED0D8 trail    # sub_82FED008 lwz r11,4(r3)
+82FED324 trail    # sub_82FED308 lwz r11,0(r3)
+82FED38C trail    # sub_82FED368 lwz r31,4(r31)
+82FED394 trail    # sub_82FED368 lwz r11,0(r30)
+82FF1430 trail    # sub_82FF1360 lfs f12,-4(r11)
+83005F9C trail    # sub_83005F90 lwz r11,116(r3)
+83005FB4 trail    # sub_83005F90 lwz r11,40(r31)
+83006004 trail    # sub_83005F90 lwz r11,112(r31)
+83006008 trail    # sub_83005F90 lwz r7,108(r31)
+8300600C trail    # sub_83005F90 lwz r8,96(r31)
+83006010 trail    # sub_83005F90 lwz r6,0(r29)
+83006014 trail    # sub_83005F90 lwz r9,0(r11)
+83006018 trail    # sub_83005F90 lwz r11,0(r7)
+83006020 trail    # sub_83005F90 lwz r6,40(r6)
+83006600 trail    # sub_830065E8 lwz r11,0(r3)
+83006A88 trail    # sub_83006A88 lwz r10,184(r3)
+83006B34 trail    # sub_83006A88 lhz r10,12(r10)
+83006B54 trail    # sub_83006A88 lwz r11,0(r3)
+83006B58 trail    # sub_83006A88 lwz r11,24(r11)
+83007E7C trail    # sub_83007E70 lwz r11,80(r3)
+83007EA4 trail    # sub_83007E70 lwz r3,256(r31)
+83007EBC trail    # sub_83007E70 lhz r11,12(r11)
+83007ECC trail    # sub_83007E70 lwz r11,0(r3)
+83007ED4 trail    # sub_83007E70 lwz r11,44(r11)
+830080C8 trail    # sub_830080C8 lwz r11,12(r3)
+830080E0 trail    # sub_830080C8 lwz r11,0(r3)
+830212E4 trail    # sub_830212B8 lwz r10,0(r6)
+83021358 trail    # sub_830212B8 ld r7,8(r10)

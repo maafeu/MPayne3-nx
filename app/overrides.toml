@@ -1,0 +1,54 @@
+# MPayne3-nx: function boundaries found by the analysis tools (tools/pointer_fixpoint.py, tools/gap_sweep.py,
+# tools/built_ptr_scan.py, tools/runtime_gap_resolver.py) and jump tables (tools/switch_check.py), each with its
+# evidence. Hand-written entries with their reasons are in config/renut_funcs.toml. Katamari's entries (its addresses)
+# were taken out on 2026-12-03.
+
+indirect_calls = []
+
+[functions]
+
+# tools/built_ptr_scan.py (2026-12-03, after the first codegen): 41 code addresses built with lis + addi/ori and
+# no function there. Each was read with tools/ppc_dis.py: every one follows an unconditional branch or bctr and starts
+# leaf code (virtual-call thunks `lwz r12,0(r3); lwz r11,N(r12); mtctr; bctr`, member callbacks ending in a tail
+# branch), so each is a callback the game stores or passes. Registered as functions.
+"0x8223C800" = { }  # built at 0x8223CE88 0x825E7A04
+"0x82264D58" = { }  # built at 0x822811B8 0x82B6A9D0 0x82BED418 ...
+"0x82264D68" = { }  # built at 0x822811C0 0x82B6AB10 0x82BF87C4 ...
+"0x82264D78" = { }  # built at 0x822811B0 0x82C02A4C 0x82C02E98
+"0x822E2440" = { }  # built at 0x82210C50 0x8221BEDC 0x82259234 ...
+"0x822E2450" = { }  # built at 0x822E4144
+"0x82496350" = { }  # built at 0x82498028
+"0x8269D130" = { }  # built at 0x8269E258
+"0x826B2EB8" = { }  # built at 0x826B63A0
+"0x826C9568" = { }  # built at 0x826CD278
+"0x826C9990" = { }  # built at 0x826CDB14
+"0x826E7A68" = { }  # built at 0x826EF80C
+"0x8271E9E8" = { }  # built at 0x827231B0
+"0x8272A030" = { }  # built at 0x8272ECCC
+"0x8272ABA0" = { }  # built at 0x8273064C
+"0x82737280" = { }  # built at 0x8273E980
+"0x82738338" = { }  # built at 0x8273FF0C
+"0x82738370" = { }  # built at 0x8273FF8C
+"0x82738390" = { }  # built at 0x8274000C
+"0x827383C0" = { }  # built at 0x8274010C
+"0x82738418" = { }  # built at 0x8274018C
+"0x82738458" = { }  # built at 0x8274024C
+"0x827469A8" = { }  # built at 0x8274B178
+"0x827469C0" = { }  # built at 0x8274B1B4
+"0x829CF6A8" = { }  # built at 0x829D02E8
+"0x82BF73D8" = { }  # built at 0x82BF87F4 0x82F6D7B0
+"0x82BF73E8" = { }  # built at 0x82BF87E4
+"0x82C97568" = { }  # built at 0x82C6CFFC
+"0x82E41FC0" = { }  # built at 0x82E4250C
+"0x82E567F0" = { }  # built at 0x82E56CE0 0x82E56CE4
+"0x82E8B638" = { }  # built at 0x82B6AA1C 0x82BF87DC 0x82DB4168 ...
+"0x82E8B648" = { }  # built at 0x82E8B71C 0x82E8B720
+"0x82E8B658" = { }  # built at 0x82E8B73C 0x82E8B740
+"0x82F6D268" = { }  # built at 0x82F6D950
+"0x82F6D278" = { }  # built at 0x82E569B4 0x82E569B8 0x82E9EE18 ...
+"0x82F6D288" = { }  # built at 0x82F6D958
+"0x82F6D298" = { }  # built at 0x82F6D70C
+"0x82F6D2A8" = { }  # built at 0x82F6D6CC
+"0x82F899C8" = { }  # built at 0x82F8D744
+"0x82F899E8" = { }  # built at 0x82F8D7A4
+"0x830AB398" = { }  # built at 0x8305F1A0

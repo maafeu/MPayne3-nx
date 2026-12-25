@@ -1,0 +1,53 @@
+# MPayne3-nx (Max Payne 3, title 5454086B, disc 1's default.xex, version 0.0.0.6) - ReXGlue codegen configuration.
+# The project keeps banjo-nx's internal name "renut" (generated/renut_*.h, the renut / renut_recomp targets,
+# out/renut_image.bin) so the base's CMake, post-codegen passes and renderer glue work unchanged; the NRO and the SD
+# folder are MPayne3 (docs/MPayne3-notes.md, "Decisions").
+
+includes = [
+"config/renut_funcs.toml",
+"config/renut_hooks.toml",
+"overrides.toml",
+]
+
+# banjo-nx's optimised codegen keys that need no per-game audit (they change how the C++ is written, not what the
+# guest sees; banjo-nx's renut_config.toml carries the reasoning and the console measurements for each):
+cr_as_local = true
+ctr_as_local = true
+xer_as_local = true
+reserved_as_local = true
+skip_msr = true
+dform_disp_split = true
+fctiwz_inline = true
+fcti_inline = true
+dcbt_prefetch = true
+rotate_word_shifts = true
+fp_compares_modeless = true
+fp_mode_lookahead = true
+fp_mode_lookahead_past_branch = true
+fp_copy_pairs = true
+fp_copy_forwarding = true
+div_inline = true
+fp_moves_modeless = true
+
+# The register "diet" keys (non_volatile_as_local, elide_lr_stores, non_argument_as_local) need this game's own audits
+# first (tools/read_before_write.py on code generated WITH the option, tools/non_argument_audit.py, the setjmp /
+# longjmp addresses by shape): Katamari's order of work (docs/katamari-notes.md, "Code generation" and "Codegen
+# options"). Off for the first code generation of Max Payne 3; Katamari's keep lists were its addresses and are gone.
+# MPayne3-nx (2026-12-03, 20:00-20:40, docs/MPayne3-notes.md "The register diet"): the audits made on a codegen with the
+# options (out/audit): read_before_write.py leaves only result-independent idioms (`subfe rX,rX,rX`, `xor rX,rX,rX`) and
+# an 8-byte data item taken for a function (0x82FC21E4); tools/nonvolatile_clobber_scan.py finds 191 LTCG functions that
+# use v14-v31 without saving them (so every non-volatile vector register stays in ctx) and six XDK runtime routines
+# that hand values back in r24-r31 / f14-f31 (share_registers in config/renut_funcs.toml). The link register is read
+# only to be saved and put back (44,916 `mflr r12` prologues, five `mflr r31` / `mflr r7` round trips), so its stores
+# go. non_argument_as_local stays off: its audit (non_argument_audit.py) does not follow this base's register macros
+# (ENTRY 23,467 / RET 14,229 functions), so it proves nothing here.
+non_volatile_as_local = true
+elide_lr_stores = true
+non_argument_as_local = false
+non_volatile_as_local_keep = ["v14-v31", "v64-v127"]
+
+project_name = "renut"
+file_path = "assets/default.xex"
+out_directory_path = "generated"
+
+[functions]

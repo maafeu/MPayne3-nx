@@ -1,0 +1,12 @@
+# MPayne3-nx (2026-12-03, tools/cc_entry_census.py on the generated tree; out/census/cc_entry.txt): scratch vector
+# registers a pointer-reached function reads on entry. tools/reg_liveness.py keeps each one live at every indirect
+# call, so the native copies hand it over as the generated code does (exact; one store more at each such site).
+#
+# v63: sub_82F302F0 and sub_82F4A9F0 (the same inlined vector set-up) start with `vrlimi128 v59,v63,7,0` before
+# anything in them writes v63: three lanes of the caller's v63 go into v59 and, through two more vrlimi128, the w lane
+# of v61. Most likely the compiler's "don't care" lane, but not shown to be, so it is kept.
+v63
+#
+# Not listed: v50 in sub_82F6BDA0, sub_82F6CB78 and sub_82F6C8B8. The census counts `vpkuwus128 v50,v51,v52` as reading
+# its destination (reg_liveness's defuse); the generated code writes all eight halfwords of a temporary from v51 and
+# v52 and stores it whole into v50, which the next instruction (vand128) then reads. A write, not an entry read.

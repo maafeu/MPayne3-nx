@@ -1,0 +1,59 @@
+# MPayne3-nx (2026-12-03): Renut's hooks placed by hand in Max Payne 3 (XDK 2.0.21076), read by
+# tools/renut_hook_remap_mpayne3.py before the state tables. One line per hook: N&B's function (the address in the
+# hook's `N&B sub_X` note, or the line's own address for Katamari's raw hooks), this game's address (or - to leave it
+# unhooked), the evidence. Every placement was read in out/renut_image.bin (tools/ppc_dis.py) and its argument
+# registers compared with Renut's handler (tools/arg_regs_compare.py's entry_reads on the generated tree).
+#
+# Device creation, ring, presentation
+sub_82634990  83029760  Direct3D_CreateDevice: allocates 24704 bytes (li 24704 = 0x6080, asura-nx's 2.0.20871 size) and calls the device init 0x83040470; reads r4 (type) r6 (behaviour) r7 (parameters) r8 (out), the standard form
+sub_822554F8  83037BB0  D3DDevice_Swap: the only VdSwap caller; reads r3 r4 r5 (device, front buffer, parameters); the game calls it itself at 0x82D9F178 with its two front buffers (no D3DDevice_Present)
+sub_82640090  83034820  D3DDevice_SetRingBufferParameters: the only VdInitializeRingBuffer caller; reads r3 r4
+sub_821DFFF0  830344A0  D3D_CDevice_KickOff: 76 callers in the library (InsertFence 0x830345A8 among them); reads Flags / Flags1 (+11068 / +11069) and FenceCompletion (+11024); reads r3
+# Draws
+sub_821FB880  83029D08  D3DDevice_DrawVertices: DRAW_INDX header (0x2200), the draw-state flush 0x8303C8E8; reads r3-r6 (device, primitive, start, count)
+sub_8263F358  8302A120  D3DDevice_DrawIndexedVertices: as DrawVertices plus the index buffer (+12812); reads r3-r7 (device, primitive, base vertex, start index, count)
+sub_821FBD30  83029848  D3DDevice_BeginVertices: stride / 4 into StreamStrides[0] (+12904), count * stride; reads r3-r6 (device, primitive, count, stride); 10 callers
+sub_821FC7A0  8302E008  D3DDevice_Resolve: the standard 10 arguments (r3-r10, stencil and parameters on the stack at +84 / +92 of its caller's frame), into the resolve body 0x8302CEB0 (the only writer of RB_COPY_CONTROL 0x2318 / 0x2319); 12 callers
+sub_8224F238  8302B810  D3DDevice_Clear: (device, count, rects, flags, ARGB colour r7, Z f1, stencil r9: the float takes r8's place), one ClearF call per rectangle
+sub_8224F110  8302B6D8  D3DDevice_ClearF: called by Clear as (device, flags r4, rect r5, colour pointer r6, Z f1, stencil r8)
+sub_824EFBC8  8302BBC0  D3DDevice_BeginTiling (Katamari's raw form): stores the tile count at +13124 (Katamari 12740 + 384) and the extents at +13556..; reads r3-r7 r9 f1, the registers the raw hook reads
+sub_824F0150  8302BF30  D3DDevice_EndTiling (Katamari's raw form): reads the tile count +13124, rects default +13128, resolves through 0x8302E008; reads r3-r7 r9 r10 f1, the registers the raw hook reads
+# State that is not in the state tables
+sub_821F9438  83027E28  D3DDevice_SetStreamSource: stream sources +12836 + 4 * stream, the vertex fetch constants at +1776; reads r3-r7 (r8: an LTCG extra, the dirty bit, which the handler does not need)
+sub_821DE438  83027F48  D3DDevice_SetIndices: swaps the index buffer at +12812; reads r3 r4
+sub_821D5060  83031AB0  D3DDevice_SetVertexDeclaration: 5 instructions as Katamari's, the declaration at +12240; reads r3 r4
+sub_821F2368  83027CB8  D3DDevice_SetScissorRect: the ScissorTestEnable setter calls it with device + 13052 (the rect, Katamari 12668 + 384); reads r3 r4
+sub_82244B18  83027DD8  D3DDevice_GetViewport: copies the six viewport words +13024..+13044; reads r3 r4
+sub_82248BD0  830286E0  D3DDevice_SetRenderTarget: InitializePresentationParameters 0x830401F0 calls it after the surfaces, as N&B's; reads r3 r4 r5 (device, index, surface)
+sub_82248FB0  83028A70  D3DDevice_SetDepthStencilSurface: stores +12832 (the depth target the ZEnable / StencilEnable setters read); reads r3 r4
+sub_821F90D8  83031898  D3DDevice_SetVertexShader: the vertex shader at +13072 (Katamari 12688 + 384); reads r3 r4
+sub_821F58A8  83031690  D3DDevice_SetPixelShader: the pixel shader at +13068 (Katamari 12684 + 384); reads r3 r4
+# Shader and declaration creation (the LTCG one-argument forms Renut's handlers take: pFunction / pVertexElements in r3,
+# the object returned in r3)
+sub_826377C0  83032608  D3DDevice_CreateVertexShader: allocates 40 (+832 for a vertex container) + the header, clears 872 bytes (Renut's vertex shader size), copies the microcode to physical memory (0xB5800000 attributes) and registers it with 0x83032510, which reads +872 / +896 / +900 as Renut's XGRegisterVertexShader; reads r3 only
+sub_826375D8  83032420  D3DDevice_CreatePixelShader: the same allocation, registered with 0x83031658, which writes the Common, reference count, BaseFlush and physical words (+0, +4, +20, +24) as Renut's XGRegisterPixelShader; reads r3 only
+sub_830323C8  830323C8  D3DVertexShader_GetFunction (this game's own; not in N&B): (shader r3, pData r4, pSizeOfData r5); size = +876 + +880, copies the container from +872 and the physical part from *(+32), which a Renut record does not have (size 0): RAGE's vertex program load 0x82DAB920 hashes what it returns (0x830321B0) for its shader cache 0x83181388, so every program got the first shader cached (refcount 1973 on one object, 2026-12-03, the black frontend)
+sub_83032370  83032370  D3DPixelShader_GetFunction (this game's own; not in N&B): the same for pixel shaders (sizes +44 / +48, the container copy at +40, the physical part at *(+24); cache 0x83181398), called by the pixel program load 0x82DABA40
+sub_826379A0  83031BB8  D3DDevice_CreateVertexDeclaration: counts the elements up to Stream 0xFF (D3DDECL_END, 12 bytes each), allocates 56 + 12n and fills it with 0x83031AC8; reads r3 only
+# Command buffers (the game records its frame into one: 0x82DA0450 begins it, 0x82DA0568 ends it, 0x82D9F760 runs it).
+# BeginCommandBuffer 0x83038D40 is the full XDK form (r7 pPersistTags, r8 pTilingRects, r9 TileCount), one register
+# more than Renut's handler (Katamari's TU3 form: rects r7, count r8): a raw hook in device.cpp maps the registers, so
+# it is not in this map (sub_82640818 stays unhooked here).
+sub_82640DE8  83039EA8  D3DDevice_EndCommandBuffer: the buffer from +13920 (CommandBuffer), its flags +108 bit 15, the fixed-memory word +152 (0x98, Renut's kBufferFixedMemory); reads r3 only; one caller, 0x82DA0568
+sub_821F1A78  8303A2C8  D3DDevice_RunCommandBuffer: (device r3, buffer r4, predication select r5); a buffer whose word 0 has type 10 goes to 0x830397F8; reads r3 r4 r5; one caller, 0x82D9F760
+# Fences and the GPU waits (with no GPU behind the ring, the original waits would never end)
+sub_8225D370  83033018  D3D_CDevice_BlockOnFence: (device r3, fence r4, type r5, no-kick byte r7: LTCG moved it from r6); compares the fence with FenceTag (+11036) and the completion word (*(+11024)), kicks through KickOff 0x830344A0 when the fence is the current one and InKickOff (+13600) is 0, then polls CBlocker (0x83028DF0 / 0x83028EE8 / 0x83028E20); 9 callers (KickOff, Swap, BeginCommandBuffer 0x83038D40 among them); the handler reads r3 r4
+sub_8225D1D0  830330E8  D3DDevice_BlockOnFence: the device from the VdGlobalDevice slots (0x820008C4 / 0x820008C8 by KeGetCurrentProcessType), then CDevice::BlockOnFence(device, fence, type 6, 0, 0); reads r3
+sub_8225D468  830345E0  D3DDevice_IsFencePending: the same device lookup, KickOff when the fence is FenceTag, returns the pending bit from the completion word; reads r3
+sub_82634740  83028EE8  D3D_CBlocker_Check: reads the blocker's device (+0), Flags1 bit 1 (+11069), the completion word, the creation thread (+11016) and the hang time-out global (0x831B2C88), and calls the hang dump 0x8303F5A0; callers: BlockOnFence, the two ring space waits 0x83032A10 / 0x83032AA8, Swap, 0x83039488, 0x83043F28, 0x830444E0; reads r3
+# Shader constants written outside SetVertexShaderConstantF / SetPixelShaderConstantF (this game's own hooks: their
+# lines carry this game's address, so the key is the address itself; without a line here the remap leaves them
+# unhooked: the first 0x83028D70 hook was never placed, 2026-12-03)
+sub_83028D70  83028D70  GpuLoadShaderConstantF4Pointer: (device r3, stage r4 0 vertex / 1 pixel, first r5, data r6, count r7), writes LOAD_ALU_CONSTANT 0xC0022F00 into the ring with the data's physical address; reads r3-r7
+sub_83031448  83031448  D3DDevice_SetVertexShaderConstantFN: (device r3, first r4, data r5, count r6, mask r7), copies count vectors to device + 0x780 + first * 16 and ors the mask into the vertex pending word; reads r3-r7
+sub_83031520  83031520  D3DDevice_SetPixelShaderConstantFN: as 0x83031448 for the pixel constants (device + 0x1780); RAGE's grcDevice wrapper 0x82DD0B00 tail-calls it with the device at *(0x837D5BD4); reads r3-r7
+# Resource lifetimes (Renut creates its shaders, declarations and surfaces as its own records: the game's original
+# Release would hand them to its Destroy, which frees memory XMemAlloc never gave out; renut1's crash, 2026-12-03)
+sub_821D7C20  8303B918  D3DResource_Release: atomic decrement of +4 (lwarx / stwcx.); at zero a texture level (Common & 0xF == 4 with bit 0x40000000) releases its texture (+24), then Destroy 0x8303B670, returns 0; 18 callers; reads r3
+sub_821D7DB0  8303AC20  D3DResource_AddRef: atomic increment of +4; the first reference of a texture level adds one to its texture (+24, a recursive call); 8 callers (0x82DAB920 among them); reads r3
+sub_821D7A00  8303B670  D3DResource_Destroy: Release's only callee of its kind (1 caller); the device from the VdGlobalDevice slots, then a 12-entry byte table on (Common & 0xF) - 1: 1 vertex buffer (+24 & ~3), 2 index buffer (+24), 3 texture (+32, +48 & ~0xFFF), 4 surface (EDRAM free 0x83045D40 of +28 & 0xFFF, +44 / 0x1400; the HiZ owner word 0x8381D270 cleared when +32 bit 0), 5 nothing, 6 vertex shader (+32), 7 pixel shader (+24), 8 constant buffer (+24), 9 command buffer (0x83038AF0: +152 unless +108 bit 0x10000), 10 / 11 / 12 (0x83038608 / 0x8302EA48 / 0x8302EA90: +108 and +132, +44, +40), each after CDevice::BlockOnFence on +8; the header with XMemFree 0x24800000; reads r3

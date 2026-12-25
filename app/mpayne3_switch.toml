@@ -1,0 +1,60 @@
+# Max Payne 3 for the Switch: your options. Every other setting is built into the NRO
+# (app/mpayne3_switch_defaults.toml). Delete this file and the game writes it again at the next start.
+
+# Samples per pixel of the game's edge smoothing (MSAA): 1 (off, the default), 2 or 4.
+# More gives smoother edges and more GPU work.
+msaa_level = 1
+
+# Frame rate cap: "Off" (the game's own limiter, which the built-in settings hold at an even 30 docked and
+# handheld) or "30". More than 30 docked: configs/renut_docked_uncapped.toml as mpayne3.toml.
+frame_cap = "Off"
+
+# Language: 1 = English, 3 = German, 4 = French, 5 = Spanish, 6 = Italian, 9 = Russian (the disc's languages).
+user_language = 1
+
+# Face buttons by position, as on an Xbox pad (bottom = A). false = by letter.
+input_xbox_layout = true
+
+# Single Joy-Cons are held sideways, one per player.
+input_joycon_sideways = true
+# With it, a single Joy-Con's stick is turned for the sideways grip.
+input_joycon_sideways_stick = true
+
+# Button mapping for each player: the Switch buttons that press each Xbox button. Empty = default.
+# Buttons: A B X Y L R ZL ZR PLUS MINUS LSTICK RSTICK UP DOWN LEFT RIGHT SL SR NONE. Example: a = "B, ZR"
+
+[input_p1]
+a = ""
+b = ""
+x = ""
+y = ""
+lb = ""
+rb = ""
+lt = ""
+rt = ""
+start = ""
+back = ""
+ls = ""
+rs = ""
+up = ""
+down = ""
+left = ""
+right = ""
+
+[input_p2]
+a = ""
+b = ""
+x = ""
+y = ""
+lb = ""
+rb = ""
+lt = ""
+rt = ""
+start = ""
+back = ""
+ls = ""
+rs = ""
+up = ""
+down = ""
+left = ""
+right = ""
