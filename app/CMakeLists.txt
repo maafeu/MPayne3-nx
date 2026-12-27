@@ -586,6 +586,10 @@ set(RENUT_SOURCES
     src/mpayne3_draw_through_physics.cpp  # MPayne3-nx (2026-12-15): the D3D thread plays on through the physics step (tools/mp3_patch_physics_flag.py)
     src/mpayne3_vis_census.cpp  # MPayne3-nx (2026-12-14): PC only, a diagnostic: the main thread's visibility items (mpayne3_vis_census)
     src/mpayne3_game_switches.cpp  # MPayne3-nx (2026-12-14): test runs only: the game's own RAGE switches (mpayne3_game_switches, empty)
+    src/mpayne3_gyro.cpp  # MPayne3-nx (2026-12-26): gyro aiming, off by default (mpayne3_gyro; tools/mp3_patch_gyro.py)
+    src/mpayne3_gyro_sensor.cpp  # MPayne3-nx (2026-12-26): its six-axis sensors, from MPayne2-nx (the Switch only)
+    src/mpayne3_cutscene_skip.cpp  # MPayne3-nx (2026-12-26): cutscenes skip themselves, off by default (mpayne3_skip_cutscenes)
+    src/mpayne3_menu_rows.cpp  # MPayne3-nx (2026-12-26): the game menu's rows of the two (gyro aiming, cutscenes)
     src/mpayne3_yield_ab.cpp  # MPayne3-nx (2026-12-04): the A/B word for switch_yield_ab_target (timing only)
     src/gamer_picture.cpp  # pokersmash-nx (2026-11-25): the gamer picture from a Switch user's icon (keys off here)
     src/shader_prep_screen.cpp  # S4ep2-XBLA-nx: the "Preparing shaders" screen (s4ep2_prepare_shaders_list)
@@ -1822,7 +1826,7 @@ if(REXGLUE_PLATFORM_SWITCH)
     rexglue_switch_add_nro(renut
         NAME "${RENUT_GAME_NAME}"  # port 193: set once, above
         AUTHOR "maafeu"
-        VERSION "0.1.0"
+        VERSION "0.2.0"
         ${RENUT_ICON_ARG})
 endif()
 

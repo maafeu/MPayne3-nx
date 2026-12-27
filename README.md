@@ -49,7 +49,8 @@ of the windows.
 - With a clock tool, about one docked start in seven comes up at the console's stock clocks although the tool has a
   profile for the game. The port notices and asks the tool for that profile again (`switch_clock_reassert`): such a start
   is slow for its first half minute only.
-- **Not tested**: multiplayer and its DLC, other Switch models, and a whole play-through.
+- **Not tested**: multiplayer and its DLC, other Switch models, and a whole play-through. Gyro aiming (new in 0.2.0) was
+  tested with made-up movement only: how it feels with a controller in the hand is for players to say.
 
 ## The picture
 
@@ -57,6 +58,13 @@ The HUD and text are drawn at 720 lines. The 3D image is drawn at up to 720 line
 scaled up to them when it is lower: its height is chosen frame by frame from the GPU's time (540 to 720 docked, 396 to 504
 handheld). The Xbox 360 draws 720. `configs/renut.toml` gives that picture in both modes, slower; the in-game menu
 (A+B+X+Y+L+R held together) has the resolution rows.
+
+Gyro aiming is an option of the same menu, off by default: turning the controller turns the view, while aiming or always.
+It is added to the stick, not in place of it, and suits the game's own Free Aim best.
+
+"Skip cutscenes", also off by default, makes cutscenes skip themselves as soon as the game allows it (without it, A skips
+them, as on the Xbox 360). Between two chapters the movie plays until the next one has loaded (12 and 14 seconds in the two
+levels timed on the console), and the game never lets anyone skip about half of the scenes within its chapters.
 
 Everything else aims at the Xbox 360's own picture: every speed-up that is on by default was compared with the game's own
 code, or with the picture before it, and gave the same result. What would change the picture is off, with a setting of its

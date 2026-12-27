@@ -74,6 +74,19 @@ a clock profile made for hbmenu's title does not apply to it. With a clock tool 
 05AC36FA568D3000 does. On the test console, with the hbmenu title's profile copied to it, four cores were about 12 %
 faster than three in moving play at the same clocks.
 
+Gyro aiming
+-----------
+Off by default. The game menu (A+B+X+Y+L+R) turns it on under Rumble: while aiming, or always. Turning the controller
+(the console itself in handheld mode) then turns the view, on top of the right stick. The rows under it set how far, up
+and down, the directions, and how much of a hand's shake is faded out. Use the game's own Free Aim with it: with its
+lock-on, the game holds the view on the target itself. The keys are mpayne3_gyro and mpayne3_gyro_... in mpayne3.toml.
+
+Skipping cutscenes
+------------------
+The game lets you skip a cutscene with A once what comes after it has loaded (until then it says STILL LOADING). "Skip
+cutscenes" in the game menu, off by default, does it for you: each cutscene skips itself as soon as it can be skipped.
+About half of the scenes within the chapters never can, and play on. The key is mpayne3_skip_cutscenes in mpayne3.toml.
+
 Profiling
 ---------
 The ELF (MPayne3.elf) and the source snapshot (source_<commit>.tgz) are the ones this NRO was built from: a console

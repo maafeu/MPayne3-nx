@@ -254,6 +254,7 @@ def main():
     run(tool('double_stores.py'), '--gen', gen, '--restore')  # game-code idea 86: a late step too
     run(tool('single_stores.py'), '--gen', gen, '--restore')  # game-code idea 88: a late step too
     run(tool('mp3_patch_stream_list.py'), '--gen', gen, '--restore')  # MPayne3-nx (2026-12-16): put back at the end
+    run(tool('mp3_patch_gyro.py'), '--gen', gen, '--restore')  # MPayne3-nx (2026-12-26): put back at the end (a label's line)
     run(tool('vec_dcbz_zva.py'), '--gen', gen, '--restore')
     # banjo-nx (2026-10-19): the store cards were the last step: out first.
     run(tool('store_cards.py'), '--gen', gen, '--restore')
@@ -592,6 +593,7 @@ def main():
     run(tool('mp3_patch_depth_walk.py'), '--gen', gen)  # MPayne3-nx (2026-12-16): the depth walk ends when its answer is known
     run(tool('mp3_patch_burst_prefetch.py'), '--gen', gen)  # MPayne3-nx (2026-12-16): the game's prefetch bursts to L2
     run(tool('mp3_patch_start_chapter.py'), '--gen', gen)  # MPayne3-nx (2026-12-16): the test key mpayne3_start_chapter
+    run(tool('mp3_patch_gyro.py'), '--gen', gen)  # MPayne3-nx (2026-12-26): gyro aiming (key mpayne3_gyro, off)
     run(tool('miss_census.py'), '--gen', gen)  # game-code batch 3: last, it redefines the access macros
     # Port 469 (upstream ReXGlue SDK v0.12): a guest call in tail position as a guaranteed tail call; last of all, on the
     # final text, so no step above sees the new form (BANJO_GEN_TAIL_CALLS=0: none).

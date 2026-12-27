@@ -20,6 +20,14 @@ input_joycon_sideways = true
 # With it, a single Joy-Con's stick is turned for the sideways grip.
 input_joycon_sideways_stick = true
 
+# Gyro aiming: turning the controller turns the view. 0 = off, 1 = while aiming, 2 = always. The in-game menu
+# (A+B+X+Y+L+R) has its sensitivity and the rest. Free Aim, in the game's own options, suits it best.
+mpayne3_gyro = 0
+
+# Cutscenes skip themselves as soon as the game allows it. Between two chapters, the movie plays until the next one has
+# loaded; many scenes within a chapter can never be skipped. false: A skips the others, as on the Xbox 360.
+mpayne3_skip_cutscenes = false
+
 # Button mapping for each player: the Switch buttons that press each Xbox button. Empty = default.
 # Buttons: A B X Y L R ZL ZR PLUS MINUS LSTICK RSTICK UP DOWN LEFT RIGHT SL SR NONE. Example: a = "B, ZR"
 
