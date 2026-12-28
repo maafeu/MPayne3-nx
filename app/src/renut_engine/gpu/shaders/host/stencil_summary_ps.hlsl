@@ -14,7 +14,7 @@
 int SwapHalfTile(int host_x)
 {
     const float scale = max(g_Push.scale.x, 1e-3);
-    const int guest = int(floor(float(host_x) / scale));
+    const int guest = int(floor((float(host_x) + 0.5) / scale));
     const int swapped = (guest % 80) < 40 ? guest + 40 : guest - 40;
     return host_x + int(round(float(swapped - guest) * scale));
 }

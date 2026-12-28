@@ -17,10 +17,14 @@
 // Port 428 (2026-11-30; Theft4-NX's ReNut R3 fix 00683a5): the EDRAM tile column is 80 *guest* pixels wide, so the half
 // swap is made in guest pixels and brought back to host pixels; at scale 1 it is the same column as before. At another
 // render scale (renut render scale, dynamic resolution) host-pixel arithmetic swapped the wrong columns.
+// MPayne3-nx (2026-12-28): the guest column from the host pixel's centre. A tile's edge is a whole host pixel at most heights
+// (40 guest pixels are 38 at 684 lines), so host_x / scale is exactly 40, 80, ... there, and a GPU's division (its reciprocal
+// is good to a step) came out just under it: that column took the wrong half, a one-pixel line every 40 guest pixels
+// at 540 to 702 lines on the console. The centre is half a pixel from any edge; at scale 1 the result is the same.
 int SwapHalfTile(int host_x)
 {
     const float scale = max(g_Push.scale.x, 1e-3);
-    const int guest = int(floor(float(host_x) / scale));
+    const int guest = int(floor((float(host_x) + 0.5) / scale));
     const int swapped = (guest % 80) < 40 ? guest + 40 : guest - 40;
     return host_x + int(round(float(swapped - guest) * scale));
 }

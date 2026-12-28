@@ -16,6 +16,14 @@
 // which the shader caches do not hold for them). Nothing changes at 720 lines. The shaders that also make a texture
 // coordinate from the position (eight, with a 4 x 4 pattern for light shafts and shadows) keep the guest's pixels.
 // The pass that blends also needs its "one texel to the right" to be one real pixel: SetPixelScale (shader_library.h).
+//
+// 2026-12-28 (the first public problem report): most scenes never draw 9BD830A72AB69DA6. Eight more passes of the game's
+// postfx.fxc add the fog and mix the checker in one go (kGridShaders), and they take both the test and the neighbour from
+// the texture coordinate and c41, the picture's size (1280 x 720): floor(u * 1280) + floor(v * 720), and u + 1 / 1280.
+// Below 480 lines that neighbour is the pixel itself, so nothing was mixed (a fine, even checker); from 480 to 720 lines
+// it is the right one, but the test is wrong at half the pixels: hair, blood pools (projtex_static_blood), fences and
+// some cloth full of small squares. Their draws get c41 in the picture's real pixels (PixelGridConstants, shader_library.h);
+// the eight use it for nothing else.
 #include <algorithm>
 #include <iterator>
 
@@ -41,14 +49,21 @@ constexpr uint64_t kCheckerShaders[] = {
     0xCC4971191A0B6327ull, 0xD25EBFDA2981231Eull, 0xD40A9E2612E6D1D8ull, 0xDDB4C316E9C35EF4ull,
     0xDE712DC4B84F12C7ull, 0xF6841ECC696136D0ull, 0xF7EC8F74F365DA73ull,
 };
+constexpr uint64_t kGridShaders[] = {
+    0x3C702FFDE590CD96ull, 0x59C0835225D00A85ull, 0x6897C9A4C766629Bull, 0x717265B1DD0684F9ull,
+    0x828C81FFD18769ABull, 0x9F5A5FA52B5DDE6Eull, 0xC36095B91A0D269Cull, 0xDFBA4A0DCA0093ABull,
+};
 }  // namespace
 
 void MarkCheckerShaders(ShaderCacheEntry *entries, size_t count) {
   if (!REXCVAR_GET(mpayne3_checker_pixels))
     return;
-  for (size_t i = 0; i < count; ++i)
+  for (size_t i = 0; i < count; ++i) {
+    if (std::binary_search(std::begin(kGridShaders), std::end(kGridShaders), entries[i].hash))
+      entries[i].shaderFlags |= kShaderFlagPixelBlend;
     if (std::binary_search(std::begin(kCheckerShaders), std::end(kCheckerShaders), entries[i].hash))
       entries[i].shaderFlags |= kShaderFlagPixelChecker | (entries[i].hash == 0x9BD830A72AB69DA6ull ? kShaderFlagPixelBlend : 0);
+  }
 }
 
 }  // namespace renut::gpu

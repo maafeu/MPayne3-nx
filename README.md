@@ -49,8 +49,9 @@ of the windows.
 - With a clock tool, about one docked start in seven comes up at the console's stock clocks although the tool has a
   profile for the game. The port notices and asks the tool for that profile again (`switch_clock_reassert`): such a start
   is slow for its first half minute only.
-- **Not tested**: multiplayer and its DLC, other Switch models, and a whole play-through. Gyro aiming (new in 0.2.0) was
-  tested with made-up movement only: how it feels with a controller in the hand is for players to say.
+- **Not tested**: multiplayer and its DLC, other Switch models, a whole play-through, and gyro aiming docked (in handheld it
+  works with the Joy-Cons attached).
+- Above 720 lines (docked, only when chosen in the in-game menu) a few thin vertical lines can show.
 
 ## The picture
 

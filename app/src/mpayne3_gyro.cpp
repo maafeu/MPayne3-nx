@@ -12,6 +12,9 @@
 //   again before the next update: Before() puts the game's own values back. A camera change copies one look object's
 //   values into another (sub_828050F8), so the values are recognised by what was written, not by where.
 //   The turn is the controller's own, in real time: bullet time does not slow it, and the zoom scales it as the stick's.
+//   The game's own hold (2026-12-27, the user: no gyro "when character stands still and has gun out"): while Max stands
+//   with his gun out, sub_82801468 keeps the view on the point he aims at, from 0.2 s after the right stick was used
+//   last; the turn added here was thrown away each frame. A turn of the gyro's starts that timer again, as the stick's.
 //
 // THE MENU
 //   The game menu (A+B+X+Y+L+R) has the rows on the Switch, in the disc's six languages.
@@ -69,6 +72,9 @@ namespace {
 constexpr float kDegrees = 57.29578f;
 constexpr uint32_t kDirector = 0x832EF300;      // the gameplay camera director; +288 the active camera
 constexpr uint32_t kFrameCount = 0x831D8A30;    // the game timer's frame count
+constexpr uint32_t kHoldTimer = 0x8351AAF8;     // sub_82801468's: +0 its start, +4 its length (ms), +8 running (a byte)
+constexpr uint32_t kHoldTime = 0x831D8A40;      // the clock it runs on
+constexpr uint32_t kHoldLength = 0x8310F40C;    // 200 ms
 // The controls (CControl): 12 bytes each from +3104, the value (0 to 255) at +2. AIM is number 6 of the game's
 // list (0x830EDD40), so this follows the game's own controller layout. The camera cannot tell: Max Payne 3 walks with its aim
 // camera (camThirdPersonAimMaxPayne) too.
@@ -301,6 +307,10 @@ void After(uint8_t* base, uint32_t look, uint32_t control) {
   Store32(base, look + 32, m.pitch);
   g_marks[g_marked % kMarks] = m;
   if (++g_marked == 2 * kMarks) g_marked = kMarks;
+  // The view is being turned: the game's hold on the aimed point waits, as sub_82801468 does it for the right stick.
+  Store32(base, kHoldTimer, Load32(base, kHoldTime));
+  Store32(base, kHoldTimer + 4, Load32(base, kHoldLength));
+  base[kHoldTimer + 8] = 1;
   g_fed_left += g_left * kDegrees;
   g_fed_up += g_up * kDegrees;
   if (!TestTurn().on) Report(aiming);
