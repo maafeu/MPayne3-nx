@@ -6564,7 +6564,33 @@ bool LiteralGroupsKeptOn_slow_() {
   }
 }
 
+// MPayne3-nx (2026-12-30): the pixel stage's constants on their three ways, with the picture's size in real pixels for the
+// few passes that need it (PixelGridConstants, shader_library.h). The draw functions call these IN PLACE OF the plain ones:
+// GCC counts every call as an edge of the profile, so one call more in FastDrawLocked or DrawStateLockedInner (as of
+// 2026-12-28, builds u35 and u36) drops the trained profile of the whole function. tools/pgo_profile_check.py names them.
+[[gnu::noinline]] void PushPixelConstants(plume::RenderCommandList *cmd, const FloatConstants &constants, const u32 used[8],
+                                          ConstantUpload &last, const ShaderCacheEntry *entry, uint64_t ubo,
+                                          const GroupSummary &summary, const ShaderRecord *ps, RenderScale scale) {
+  if (TakesPixelGrid(ps, scale)) [[unlikely]]
+    return PushFloatConstants(cmd, PixelGridConstants(constants, scale), used, last, entry, ubo, summary);
+  PushFloatConstants(cmd, constants, used, last, entry, ubo, summary);
+}
+
+[[gnu::noinline]] void PushPixelPreshader(plume::RenderCommandList *cmd, const ShaderRecord &ps, const FloatConstants &constants,
+                                          const SharedConstants &sc, uint64_t ubo, bool first, bool second, RenderScale scale) {
+  if (TakesPixelGrid(&ps, scale)) [[unlikely]]
+    return PushPreshaderLocked(cmd, ps, PixelGridConstants(constants, scale), sc, ubo, first, second);
+  PushPreshaderLocked(cmd, ps, constants, sc, ubo, first, second);
+}
+
 #endif  // PLUME_DEKO3D (the pushed buffers; banjo-nx 2026-10-29: the helpers below are every build's, the PC's too)
+
+[[gnu::noinline]] UploadAllocation UploadPixelConstants(const FloatConstants &constants, const u32 used[8], ConstantUpload &last,
+                                                        const ShaderCacheEntry *entry, const ShaderRecord *ps, RenderScale scale) {
+  if (TakesPixelGrid(ps, scale)) [[unlikely]]
+    return UploadFloatConstants(PixelGridConstants(constants, scale), used, last, entry);
+  return UploadFloatConstants(constants, used, last, entry);
+}
 
 // banjo-nx (2026-10-27, render thread night): fixed-size equality as 8-byte loads, inline: GCC called the C library's
 // memcmp for these (the texture slots' device and header words at every slot of every draw, the render state's words).
@@ -19687,9 +19713,9 @@ int FastDrawLocked(const u8 *device_state, const DrawCall &call, const ReplayCon
   // dirty groups are left set, so the next draw with a pixel shader compares every group written since its last push
   // (PushFloatConstants' tracked case), as if this draw were not there.
   if (ps || ab == 31) {
-    const FloatConstants ps_constants = PixelGridConstants(DrawFloatConstants(device_state, replay, true), ps, targets.scale);
-    PushFloatConstants(cmd, ps_constants, ps_used, g_bound.pushed_ps, ps ? ps->entry : nullptr,
-                       g_pushed_buffers.address + kPushedFloatStride, ps ? DrawSummaryOf(*ps) : SummaryOf(kNoRegisters));
+    const FloatConstants ps_constants = DrawFloatConstants(device_state, replay, true);
+    PushPixelConstants(cmd, ps_constants, ps_used, g_bound.pushed_ps, ps ? ps->entry : nullptr,
+                       g_pushed_buffers.address + kPushedFloatStride, ps ? DrawSummaryOf(*ps) : SummaryOf(kNoRegisters), ps, targets.scale);
   }
   // pgr4-nx (2026-12-09, A/B 589): only after the upload model ran (two lines of g_bound written at every draw before).
   if (g_bound.upload_replay_set || ab == 589) {
@@ -20281,8 +20307,8 @@ int FastDrawLocked(const u8 *device_state, const DrawCall &call, const ReplayCon
   // ssasr-nx (2026-12-01, ssasr_gpu_preshader): constant 1406's registers, before the draw (pushed in command order).
   // (The base keeps this draw's pixel constants in the scope of their push above: made again here, a view of the state.)
   if (ps && (spec_words.w[35] & 80u))
-    PushPreshaderLocked(cmd, *ps, PixelGridConstants(DrawFloatConstants(device_state, replay, true), ps, targets.scale), sc,
-                        g_pushed_buffers.address + kPushedFloatStride, spec_words.w[35] & 16u, spec_words.w[35] & 64u);
+    PushPixelPreshader(cmd, *ps, DrawFloatConstants(device_state, replay, true), sc,
+                       g_pushed_buffers.address + kPushedFloatStride, spec_words.w[35] & 16u, spec_words.w[35] & 64u, targets.scale);
 #endif
   // rr6-nx (2026-11-03, rr6_depth_bias). sasrt-nx (2026-11-20, sasrt_rt3_depth_bias_fields; the third render-thread
   // round's #31): not called when the bias set is still bound and none of the packets it reads changed since the draw
@@ -25122,8 +25148,8 @@ bool DrawStateLockedInner(const u8 *device_state, const DrawCall &call, const Re
     // banjo-nx (2026-10-23): the shaders' summaries from their records (DrawSummaryOf), not a memo per draw.
     PushFloatConstants(cmd, vs_constants, vs_used, g_bound.pushed_vs, vs->entry, g_pushed_buffers.address,
                        DrawSummaryOf(*vs));
-    PushFloatConstants(cmd, PixelGridConstants(ps_constants, ps, targets.scale), ps_used, g_bound.pushed_ps, ps ? ps->entry : nullptr,
-                       g_pushed_buffers.address + kPushedFloatStride, ps ? DrawSummaryOf(*ps) : SummaryOf(kNoRegisters));
+    PushPixelConstants(cmd, ps_constants, ps_used, g_bound.pushed_ps, ps ? ps->entry : nullptr,
+                       g_pushed_buffers.address + kPushedFloatStride, ps ? DrawSummaryOf(*ps) : SummaryOf(kNoRegisters), ps, targets.scale);
     // The replay's dirty masks were cleared for the pushed models: the ring uploads' tracking of them no longer holds.
     g_bound.vs_constants.replay = 0;
     g_bound.ps_constants.replay = 0;
@@ -25131,7 +25157,7 @@ bool DrawStateLockedInner(const u8 *device_state, const DrawCall &call, const Re
 #endif
   } else {
     vs_alloc = UploadFloatConstants(vs_constants, vs_used, g_bound.vs_constants, vs->entry);
-    ps_alloc = UploadFloatConstants(PixelGridConstants(ps_constants, ps, targets.scale), ps_used, g_bound.ps_constants, ps ? ps->entry : nullptr);
+    ps_alloc = UploadPixelConstants(ps_constants, ps_used, g_bound.ps_constants, ps ? ps->entry : nullptr, ps, targets.scale);
     // banjo-nx (2026-10-19): and the other way round: the uploads cleared the dirty masks the pushed models track.
     g_bound.pushed_vs.replay = 0;
     g_bound.pushed_ps.replay = 0;
@@ -25540,8 +25566,8 @@ bool DrawStateLockedInner(const u8 *device_state, const DrawCall &call, const Re
   // ssasr-nx (2026-12-01, ssasr_gpu_preshader): constant 1406's registers, before the draw (pushed in command order),
   // here where the pixel shader's host object exists (made by the pipeline's lookup above on a first draw).
   if (pushed && ps && (key.sasrt_words[35] & 80u))
-    PushPreshaderLocked(cmd, *ps, PixelGridConstants(ps_constants, ps, targets.scale), sc, g_pushed_buffers.address + kPushedFloatStride,
-                        key.sasrt_words[35] & 16u, key.sasrt_words[35] & 64u);
+    PushPixelPreshader(cmd, *ps, ps_constants, sc, g_pushed_buffers.address + kPushedFloatStride,
+                       key.sasrt_words[35] & 16u, key.sasrt_words[35] & 64u, targets.scale);
 #endif
   SetDrawDepthBias(cmd, dev);  // rr6-nx (2026-11-03, rr6_depth_bias)
   float blend_constant[4];

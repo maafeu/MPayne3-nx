@@ -80,6 +80,7 @@
 #include <utility>
 
 #include <malloc.h>  // MPayne3-nx (2026-12-20): memalign, for the TLB flush page
+#include <unistd.h>  // MPayne3-nx (2026-12-29): sbrk, for the crash report
 
 #include <rex/exception_handler.h>
 
@@ -672,6 +673,25 @@ void ScanStack(CrashBuf& b, uint64_t stack, uint64_t base, uint64_t text_lo, uin
   }
 }
 
+// MPayne3-nx (2026-12-29, a tester's crash in release 0.2.1: with every log off, rex_crash.log named the caller of a bad
+// call and neither the target nor the reason of the stop): lines the program leaves for the crash report while it runs.
+// The first four are kept, then the newest four. No lock and no allocation: a line written over while the report is made
+// may come out mixed, never past its end.
+constexpr uint32_t kNotesFirst = 4, kNotesLast = 4;
+char g_crash_notes[kNotesFirst + kNotesLast][512];
+std::atomic<uint32_t> g_crash_note_count{0};
+
+void AppendNotes(CrashBuf& b) {
+  const uint32_t count = g_crash_note_count.load(std::memory_order_acquire);
+  if (count == 0) return;
+  Append(b, "what the program noted (%u line%s, newest last):\n", count, count == 1 ? "" : "s");
+  for (uint32_t i = 0; i < count; ++i) {
+    if (i >= kNotesFirst && i + kNotesLast < count) continue;
+    const uint32_t slot = i < kNotesFirst ? i : kNotesFirst + (i - kNotesFirst) % kNotesLast;
+    Append(b, "  %.*s\n", int(sizeof(g_crash_notes[slot]) - 1), g_crash_notes[slot]);
+  }
+}
+
 void WriteCrashFile(const char* data, size_t len) {
   FsFileSystem* fs = nullptr;
   char path[FS_MAX_PATH];
@@ -730,6 +750,25 @@ extern "C" const char* RexTlbFlushPageStatus(void) {
   return status;
 }
 
+// MPayne3-nx (2026-12-29): a line for the crash report (above); called by the logger's critical lines while every log is off
+// (sdk/src/core/logging.cpp), by a bad call (sdk/src/system/function_dispatcher.cpp) and by the application's guards.
+extern "C" void RexCrashNote(const char* text) {
+  const uint32_t i = g_crash_note_count.fetch_add(1, std::memory_order_acq_rel);
+  char* slot = g_crash_notes[i < kNotesFirst ? i : kNotesFirst + (i - kNotesFirst) % kNotesLast];
+  std::strncpy(slot, text, sizeof(g_crash_notes[0]) - 1);
+}
+
+extern "C" char *fake_heap_start, *fake_heap_end;  // libnx: the malloc heap's bounds
+
+extern "C" bool RexCrashReadable(const void* address, size_t bytes) {
+  MemoryInfo mi;
+  return QueryReadable(reinterpret_cast<uint64_t>(address), bytes, &mi);
+}
+
+// The application's own facts for the report (the level, the time played, docked or handheld; app/src): it writes at most
+// max bytes and returns their number. No lock, no allocation: it runs in the crashed program.
+extern "C" __attribute__((weak)) size_t RexAppCrashContext(char* out, size_t max);
+
 // blur-nx (2026-11-18): sdk/src/ui/switch_crash_hooks.c's (weak: an executable without the crash hooks has none).
 extern "C" __attribute__((weak)) const char* RexSwitchStderrRecent(size_t* len);
 
@@ -762,6 +801,19 @@ extern "C" void RexSwitchCrashLog(const char* reason, const ThreadExceptionDump*
   Append(b, "thread %" PRIu64 ", image 0x%016" PRIx64 " (code up to 0x%016" PRIx64 ")\n", tid,
          base, text_hi);
   Append(b, "pc 0x%016" PRIx64 " = image+0x%" PRIx64 "\n", pc, pc - base);
+  if (RexAppCrashContext) {
+    char facts[256];
+    const size_t n = RexAppCrashContext(facts, sizeof(facts));
+    if (n) Append(b, "%.*s\n", int(std::min(n, sizeof(facts))), facts);
+  }
+  {
+    // What malloc has not taken from the system yet: out of memory only when this is near 0 (no walk of the heap).
+    char* const top = static_cast<char*>(sbrk(0));
+    if (fake_heap_end && top && fake_heap_end >= top)
+      Append(b, "memory: heap %zu MB, %zu MB of it never used\n", size_t(fake_heap_end - fake_heap_start) >> 20,
+             size_t(fake_heap_end - top) >> 20);
+  }
+  AppendNotes(b);
 
   if (ctx) {
     const uint32_t esr = ctx->esr;
@@ -867,6 +919,15 @@ extern "C" void RexSwitchCrashLog(const char* reason, const ThreadExceptionDump*
     WriteCrashFile(kHead, sizeof(kHead) - 1);
     WriteCrashFile(tail, tail_len);
     WriteCrashFile("\n", 1);
+  }
+  // MPayne3-nx (2026-12-29): malloc's own figures, for a stop of the program's (no context) alone and after the rest is on
+  // the card: mallinfo walks the heap under malloc's lock, and after a fault the heap may be what is broken.
+  if (!ctx) {
+    const struct mallinfo heap = mallinfo();
+    char memory[160];
+    const int n = std::snprintf(memory, sizeof(memory), "memory: in use %zu MB, free inside the heap %zu MB in %zu pieces\n\n",
+                                size_t(heap.uordblks) >> 20, size_t(heap.fordblks) >> 20, size_t(heap.ordblks));
+    WriteCrashFile(memory, size_t(n));
   }
   busy.clear();
 }

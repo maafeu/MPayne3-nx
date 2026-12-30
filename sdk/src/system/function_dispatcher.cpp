@@ -21,8 +21,20 @@
 #include <rex/memory.h>
 #include <rex/ppc/context.h>
 #include <rex/runtime.h>
+#include <rex/system/bad_call.h>
 #include <rex/system/function_dispatcher.h>
 #include <rex/system/thread_state.h>
+#include <rex/system/xthread.h>
+
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+
+#if REX_PLATFORM_SWITCH
+// sdk/src/core/exception_handler_switch.cpp: a line for the crash report, and whether memory can be read.
+extern "C" void RexCrashNote(const char* text);
+extern "C" bool RexCrashReadable(const void* address, size_t bytes);
+#endif
 
 namespace rex::runtime {
 
@@ -46,7 +58,43 @@ REXCVAR_DEFINE_BOOL(s4ep2_bad_call_registers, true, "Kernel",
                     "r30, r31 as the context holds them before the stop (S4ep2-XBLA-nx). false: the stop alone, as before")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
+// MPayne3-nx (2026-12-29, a tester's crash in release 0.2.1): the application's way on (rex/system/bad_call.h).
+static constinit std::atomic<BadCallHandler> g_bad_call_handler{nullptr};
+void SetBadCallHandler(BadCallHandler handler) { g_bad_call_handler.store(handler, std::memory_order_release); }
+
+#if REX_PLATFORM_SWITCH
+// The same facts for rex_crash.log, which a release writes with every log off: the line above went to the log alone, so
+// that report named the caller and not the target. The words at r3 (the object of a virtual call) are read only from
+// memory that can be read.
+static void NoteBadCall(PPCContext& ctx, uint8_t* base) {
+  char text[480];
+  auto* thread = rex::system::XThread::GetCurrentThread();
+  std::snprintf(text, sizeof(text),
+                "[bad call] target %08X lr %08X ctr %08X r1 %08X r3 %08X r4 %08X r5 %08X r6 %08X r9 %08X r10 %08X r11 %08X "
+                "r12 %08X r30 %08X r31 %08X; guest thread %08X (start %08X)",
+                ctx.last_indirect_target, uint32_t(ctx.lr), ctx.ctr.u32, ctx.r1.u32, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32,
+                ctx.r6.u32, ctx.r9.u32, ctx.r10.u32, ctx.r11.u32, ctx.r12.u32, ctx.r30.u32, ctx.r31.u32,
+                thread ? thread->thread_id() : 0u, thread ? thread->creation_params()->start_address : 0u);
+  RexCrashNote(text);
+  const uint32_t object = ctx.r3.u32 & ~3u;
+  if (!base || object < 0x10000 || !RexCrashReadable(base + object, 64)) return;
+  int n = std::snprintf(text, sizeof(text), "[bad call] the words at r3 (%08X):", object);
+  for (int i = 0; i < 16; ++i) {
+    uint32_t word;
+    std::memcpy(&word, base + object + i * 4, 4);
+    n += std::snprintf(text + n, sizeof(text) - n, " %08X", __builtin_bswap32(word));
+  }
+  RexCrashNote(text);
+}
+#endif
+
 static void InvalidFunctionTrap(PPCContext& ctx, uint8_t* base) {
+  if (const BadCallHandler handler = g_bad_call_handler.load(std::memory_order_acquire); handler && base) {
+    if (handler(ctx, base, ctx.last_indirect_target)) return;
+  }
+#if REX_PLATFORM_SWITCH
+  NoteBadCall(ctx, base);
+#endif
   static const bool registers = REXCVAR_GET(s4ep2_bad_call_registers);
   if (registers && base) {
     REXLOG_ERROR("[bad call] target {:08X} lr {:08X} ctr {:08X} r1 {:08X} r3 {:08X} r4 {:08X} r5 {:08X} r9 {:08X} "

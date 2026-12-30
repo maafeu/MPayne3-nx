@@ -51,6 +51,7 @@
 #include <spdlog/sinks/base_sink.h>
 // blur-nx (2026-11-18): sdk/src/ui/switch_crash_hooks.c's (weak: an executable without the crash hooks has none).
 extern "C" __attribute__((weak)) void RexSwitchStderrToFile(int on);
+extern "C" __attribute__((weak)) void RexCrashNote(const char* text);  // MPayne3-nx (2026-12-29): exception_handler_switch.cpp
 #endif
 
 #if REX_PLATFORM_WIN32
@@ -480,6 +481,22 @@ spdlog::level::level_enum ResolveCategoryLevel(const std::string& name) {
 // true once the spdlog thread pool is up (see log_async).
 bool g_async_ready = false;
 
+#ifdef __SWITCH__
+// MPayne3-nx (2026-12-29): with every log off, a critical line (REX_FATAL's reason for the stop) goes to the crash report's
+// lines and nowhere else. Lines below critical are dropped before they are formatted, as with the level off.
+class CrashNoteSink final : public spdlog::sinks::base_sink<std::mutex> {
+ protected:
+  void sink_it_(const spdlog::details::log_msg& msg) override {
+    char text[512];
+    const size_t n = std::min(sizeof(text) - 1, size_t(msg.payload.size()));
+    std::memcpy(text, msg.payload.data(), n);
+    text[n] = 0;
+    RexCrashNote(text);
+  }
+  void flush_() override {}
+};
+#endif
+
 // Create a logger and register it
 std::shared_ptr<spdlog::logger> CreateCategoryLogger(const std::string& name) {
   auto sinks = BuildCategorySinks(name);
@@ -643,6 +660,21 @@ void InitLogging(const LogConfig& config) {
     if (g_config.category_levels.count(entry.name))
       entry.has_explicit_level = true;
   }
+
+#ifdef __SWITCH__
+  // MPayne3-nx (2026-12-29): see CrashNoteSink. Plain loggers, never async ones: the program stops right after the line.
+  if (every_level_off && RexCrashNote) {
+    auto note = std::make_shared<CrashNoteSink>();
+    for (auto& entry : g_registry) {
+      if (!entry.logger) continue;
+      spdlog::drop(entry.name);
+      entry.logger = std::make_shared<spdlog::logger>(entry.name, note);
+      entry.logger->set_level(spdlog::level::critical);
+      entry.logger->flush_on(spdlog::level::off);
+      spdlog::register_logger(entry.logger);
+    }
+  }
+#endif
 
   // Set default logger to "core"
   for (auto& entry : g_registry) {

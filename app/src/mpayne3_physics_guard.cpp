@@ -15,16 +15,25 @@
 #include <rex/hook.h>
 #include <rex/logging.h>
 #include <rex/ppc.h>
+#include <rex/system/bad_call.h>
+#include <rex/system/kernel_state.h>
 #include <rex/system/xthread.h>
+
+#include "cpu/hot/mp3_bound_guard.h"
 
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <cstring>
+#include <map>
+#include <mutex>
 #include <string>
 
 #if REX_PLATFORM_SWITCH
 #include <switch.h>
+extern "C" void RexCrashNote(const char* text);  // a line for rex_crash.log (sdk/src/core/exception_handler_switch.cpp)
+extern "C" bool RexCrashReadable(const void* address, size_t bytes);
 extern "C" char _start;  // the image's first byte (the crash report's base)
 #endif
 
@@ -33,6 +42,18 @@ REXCVAR_DEFINE_BOOL(mpayne3_physics_dead_pair_skip, true, "MPayne3",
                     "instead of run (app/src/cpu/hot/mp3_physics_guard.h): the game would crash on it (run DY_dk3, "
                     "the checkpoint's reload) or work from freed memory. Live colliders are never flagged, so a "
                     "normal frame is unchanged. Off: the pair runs as before")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+
+REXCVAR_DEFINE_BOOL(mpayne3_physics_dead_bound_skip, true, "MPayne3",
+                    "A collision query's test against a shape that is gone (destroyed, or its memory damaged) is no hit, "
+                    "and one that goes in the middle of the test gives material 0 (app/src/cpu/hot/mp3_bound_guard.h): "
+                    "the game would stop there (a tester's crash in release 0.2.1). Live shapes are never flagged, so a "
+                    "normal frame is unchanged. Off: as before")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_INT32(mpayne3_physics_dead_bound_test, 0, "MPayne3",
+                     "Test runs only: makes a shape look gone about once a second. 1: before its test begins; 2: in the "
+                     "middle of the test (with mpayne3_physics_dead_bound_skip off the game then stops, as in the "
+                     "tester's crash). 0: off")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
 namespace mpayne3::physics {
@@ -194,9 +215,172 @@ bool DeadColliderPair(uint32_t pair, uint32_t collider, uint32_t vtable, uint32_
 }
 }  // namespace mpayne3::physics
 
+// ---- A collision shape that is gone (2026-12-29; app/src/cpu/hot/mp3_bound_guard.h) ----
+namespace mpayne3::physics {
+constinit thread_local uint32_t g_query_bound = 0;
+constinit bool g_bound_test = false;
+
+namespace {
+std::atomic<uint64_t> g_gone_bounds{0};
+std::atomic<uint32_t> g_gone_lines{0};
+std::atomic<int64_t> g_gone_summary_ms{0};
+
+bool DeadBoundSkip() {
+  static const bool on = REXCVAR_GET(mpayne3_physics_dead_bound_skip);
+  return on;
+}
+
+const char* GoneText(uint32_t vtable) {
+  if (!BoundGone(vtable)) return "a live shape's by now";
+  switch (vtable) {
+    case 0: return "none";
+    case 0x82100C1C:  // rage::phBoundBase's
+    case 0x820E6948:  // rage::pgBase's
+    case 0x820018C4:  // rage::datBase's
+      return "a base class's: the shape was destroyed";
+    case 0x82100CC4: return "rage::phBound's own: the shape was destroyed, or is being made";
+    default: return "no shape's: its memory is used again or damaged";
+  }
+}
+
+void NoteGone(uint32_t bound, uint32_t vtable, bool during) {
+  const uint64_t count = g_gone_bounds.fetch_add(1, std::memory_order_relaxed) + 1;
+  if (g_gone_lines.fetch_add(1, std::memory_order_relaxed) < 12) {
+    auto* t = rex::system::XThread::GetCurrentThread();
+    const std::string line = fmt::format(
+        "[mpayne3_physics] a collision query {} shape {:08X}, whose vtable is {:08X} ({}): {}; on guest thread {}",
+        during ? "was testing" : "came to", bound, vtable, GoneText(vtable),
+        !DeadBoundSkip() ? "mpayne3_physics_dead_bound_skip off: it goes on" : during ? "material 0 given" : "no hit",
+        t ? ThreadText(t->thread_id(), t->creation_params()->start_address, t->main_thread()) : "?");
+    REXLOG_WARN("{}", line);
+#if REX_PLATFORM_SWITCH
+    if (count <= 2) RexCrashNote(line.c_str());
+#endif
+  } else {
+    const int64_t ms = NowNs() / 1000000;
+    int64_t last = g_gone_summary_ms.load(std::memory_order_relaxed);
+    if (ms - last >= 10000 && g_gone_summary_ms.compare_exchange_strong(last, ms))
+      REXLOG_WARN("[mpayne3_physics] {} collision queries of a shape that was gone so far", count);
+  }
+}
+
+// ---- mpayne3_physics_dead_bound_test: a shape now and then given a copy of its class's vtable, outside the classes' range and
+// with slot 19 as the tester's crash had it (no function), put back at the thread's next query. Every other slot stays, since
+// the same shapes are used outside the queries too (run bg2: rage::phBound's own vtable, whose slot 18 is 0, stopped there). ----
+constexpr uint32_t kNoFunction = 0x3E9A1CAC;
+constexpr uint32_t kVtableWords = 32;  // the longest of the polyhedron classes has 26 slots
+std::atomic<int64_t> g_test_next_ms{0};
+thread_local uint32_t t_test_bound = 0, t_test_vtable = 0;
+
+void StoreWord(uint8_t* base, uint32_t address, uint32_t value) {
+  const uint32_t word = __builtin_bswap32(value);
+  std::memcpy(base + address, &word, 4);
+}
+
+void TestPutBack(uint8_t* base) {
+  if (t_test_bound == 0) return;
+  StoreWord(base, t_test_bound, t_test_vtable);
+  t_test_bound = 0;
+}
+
+int TestMode() {
+  static const int mode = REXCVAR_GET(mpayne3_physics_dead_bound_test);
+  return mode;
+}
+
+uint32_t TestVtable(uint8_t* base, uint32_t vtable) {
+  static std::mutex lock;
+  static std::map<uint32_t, uint32_t> copies;
+  std::lock_guard<std::mutex> guard(lock);
+  uint32_t& copy = copies[vtable];
+  if (copy == 0) {
+    const uint32_t block = rex::system::kernel_state()->memory()->SystemHeapAlloc((kVtableWords + 1) * 4);
+    if (block == 0) return 0;
+    std::memcpy(base + block, base + vtable - 4, (kVtableWords + 1) * 4);  // the word in front: the class's RTTI
+    copy = block + 4;
+    StoreWord(base, copy + kMaterialSlot, kNoFunction);
+  }
+  return copy;
+}
+
+bool TestTake(uint8_t* base, uint32_t bound) {
+  const uint32_t vtable = LoadWord(base, bound);
+  if (BoundGone(vtable) || LoadWord(base, vtable + kMaterialSlot) != kPolyhedronMaterial) return false;
+  const int64_t ms = NowNs() / 1000000;
+  int64_t next = g_test_next_ms.load(std::memory_order_relaxed);
+  if (next == 0) {  // from 20 s after the first query on: not in the menus' or a load's first ones
+    g_test_next_ms.compare_exchange_strong(next, ms + 20000);
+    return false;
+  }
+  if (ms < next || !g_test_next_ms.compare_exchange_strong(next, ms + (TestMode() == 2 ? 200 : 1000))) return false;
+  const uint32_t copy = TestVtable(base, vtable);
+  if (copy == 0) return false;
+  t_test_bound = bound;
+  t_test_vtable = vtable;
+  StoreWord(base, bound, copy);
+  return true;
+}
+
+// A call of no function: is it the material call (slot 19: the shape in r3, a byte in r4) on the shape this thread's query
+// tests? Then the call gives material 0. What the shape's vtable is by now does not matter: the one the call used was no
+// shape's, and another thread may have changed it since (runs bg1 and bg2: two workers in the same shape).
+bool BadCall(PPCContext& ctx, uint8_t* base, uint32_t target) {
+  const uint32_t bound = g_query_bound;
+  if (bound != 0 && ctx.r3.u32 == bound && ctx.r4.u32 < 256) {
+    NoteGone(bound, LoadWord(base, bound), true);
+    if (DeadBoundSkip()) {
+      if (t_test_bound == bound) TestPutBack(base);
+      ctx.r3.u64 = 0;
+      return true;
+    }
+  }
+  uint32_t vtable = 0;
+#if REX_PLATFORM_SWITCH
+  if (bound != 0 && RexCrashReadable(base + bound, 4)) vtable = LoadWord(base, bound);  // its memory may be given back
+#endif
+  const std::string line = fmt::format("[mpayne3_physics] a call of no function ({:08X}); the thread's newest collision query tested "
+                                       "shape {:08X} (vtable {:08X})", target, bound, vtable);
+  REXLOG_ERROR("{}", line);
+#if REX_PLATFORM_SWITCH
+  RexCrashNote(line.c_str());
+#endif
+  return false;
+}
+[[maybe_unused]] const bool g_bad_call_set = (rex::runtime::SetBadCallHandler(&BadCall), true);
+}  // namespace
+
+bool GoneBoundQuery(uint8_t* base, uint32_t bound) {
+  bool made = false;
+  if (g_bound_test) [[unlikely]] {
+    TestPutBack(base);
+    made = TestTake(base, bound);
+    if (made && TestMode() == 2) return false;  // it goes on as a live one: gone in the middle of the test
+  }
+  const uint32_t vtable = LoadWord(base, bound);
+  if (!BoundGone(vtable)) return false;
+  NoteGone(bound, vtable, false);
+  if (made) TestPutBack(base);
+  return DeadBoundSkip();
+}
+}  // namespace mpayne3::physics
+
+// The two query functions without a bulk copy.
+REX_EXTERN(__imp__sub_82F04A10);
+REX_HOOK_RAW(sub_82F04A10) {
+  if (mpayne3::physics::SkipBoundQuery(ctx, base)) return;
+  __imp__sub_82F04A10(ctx, base);
+}
+REX_EXTERN(__imp__sub_82F057C8);
+REX_HOOK_RAW(sub_82F057C8) {
+  if (mpayne3::physics::SkipBoundQuery(ctx, base)) return;
+  __imp__sub_82F057C8(ctx, base);
+}
+
 namespace mpayne3::physics {
 // Inside rage::phSimulator's update: marks the thread (the outermost entry only) and logs each new thread once.
 uint32_t SimEnter() {
+  static const bool test = g_bound_test = REXCVAR_GET(mpayne3_physics_dead_bound_test) != 0;  // 2026-12-29
+  (void)test;
   auto* t = rex::system::XThread::GetCurrentThread();
   const uint32_t id = (t ? t->thread_id() : 0) + 1;
   uint32_t none = 0;

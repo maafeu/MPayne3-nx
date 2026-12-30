@@ -82,6 +82,9 @@ files, the fourth core. In short:
 3. The figures above are with a clock tool: CPU 1581, GPU 460.8 and memory 1600 MHz in handheld mode; docked CPU 1785 and GPU 921.6,
    with the memory at 1862. At the stock clocks it is much slower.
 
+If the game stops with an error, `sdmc:/switch/MPayne3/rex_crash.log` says why, in which level and in which mode, also with
+logging off. It holds nothing personal: please attach it to an issue.
+
 A web page makes the package from the player's own two discs, in the browser:
 [MPayne3-nx-installer](https://github.com/maafeu/MPayne3-nx-installer).
 

@@ -78,15 +78,17 @@ void ShaderBoolSpecMask(const ShaderCacheEntry &entry, uint32_t mask[8]);
 // kShaderFlagPixelBlend alone. They take the pixel's place from the texture coordinate and the picture's size, c41 (width,
 // height, 1 / width, 1 / height): such a draw's pixel constants with that size in the picture's real pixels. A copy of all
 // the registers, outside the replay's tracking (replay 0), so the next draw compares or pushes every group it reads; one
-// such draw a frame. Any other draw's are returned as they are. A call with no branch around it, so that draw.cpp's
-// functions keep the control flow their profile was made with. Constants, Record, Scale: draw.cpp's FloatConstants,
-// ShaderRecord and RenderScale.
-template <typename Constants, typename Record, typename Scale>
-[[gnu::noinline]] Constants PixelGridConstants(const Constants &constants, const Record *ps, const Scale &scale) noexcept {
-  if (!ps || !ps->entry ||
-      (ps->entry->shaderFlags & (kShaderFlagPixelChecker | kShaderFlagPixelBlend)) != kShaderFlagPixelBlend ||
-      scale.Factor() == 1.0f) [[likely]]
-    return constants;
+// such draw a frame. Any other draw's stay as they are. Constants, Record, Scale: draw.cpp's FloatConstants, ShaderRecord
+// and RenderScale; called from its PushPixelConstants and the two beside it.
+template <typename Record, typename Scale>
+inline bool TakesPixelGrid(const Record *ps, const Scale &scale) noexcept {
+  return ps && ps->entry &&
+         (ps->entry->shaderFlags & (kShaderFlagPixelChecker | kShaderFlagPixelBlend)) == kShaderFlagPixelBlend &&
+         scale.Factor() != 1.0f;
+}
+
+template <typename Constants, typename Scale>
+[[gnu::noinline]] Constants PixelGridConstants(const Constants &constants, const Scale &scale) noexcept {
   constexpr uint32_t kRegister = 41;
   alignas(64) static thread_local uint8_t copy[256 * 16];
   for (uint32_t r = 0; r < 256; ++r)

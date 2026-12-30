@@ -21,6 +21,7 @@
 // return at once (the pair dispatcher writes nothing a caller reads: its registers are the ABI's volatile ones). A live
 // collider is never flagged, so every normal pair runs the copy as before: three loads and two compares a pair.
 // Guest addresses may be named in this folder only (tools/direct_calls.py, tools/localize_native.py).
+// 2026-12-29: a collision query of a shape that is gone: cpu/hot/mp3_bound_guard.h (its three hooks are below).
 #pragma once
 // MPayne3-nx (2026-12-18, the sync with the ultimate base at 14672d47): the Switch build defines `ctx` as a macro for the
 // registers at x27 (tools/fixed_ctx.py, sdk/include/rex/ppc/fixed_ctx_on.h, game-code idea 267) in front of each machine
@@ -30,6 +31,8 @@
 #undef ctx
 
 #include <cstdint>
+
+#include "cpu/hot/mp3_bound_guard.h"
 
 namespace mpayne3::physics {
 inline constexpr uint32_t kColliderVtable = 0x82102044;     // rage::phCollider
@@ -69,6 +72,22 @@ template <>
   return false;
 }
 }  // namespace banjo::hot
+
+// 2026-12-29: the three query functions with a bulk copy (shards 0, 4 and 2).
+#define MP3_BOUND_QUERY(ID)                                                                                 \
+  namespace banjo::hot::n_##ID {                                                                            \
+  inline void Native(PPCContext& ctx, uint8_t* base);                                                       \
+  }                                                                                                         \
+  namespace banjo::hot {                                                                                    \
+  template <>                                                                                               \
+  [[gnu::always_inline]] inline bool TryCustomOverride<&n_##ID::Native>(PPCContext & ctx, uint8_t* base) {  \
+    return mpayne3::physics::SkipBoundQuery(ctx, base);                                                     \
+  }                                                                                                         \
+  }
+MP3_BOUND_QUERY(82F01938)
+MP3_BOUND_QUERY(82F02920)
+MP3_BOUND_QUERY(82F03A08)
+#undef MP3_BOUND_QUERY
 
 #if defined(MP3_RACE_PROBE)  // MPayne3-nx (2026-12-15): the PC build of cpu/hot/mp3_race_probe.h alone
 #include "cpu/hot/mp3_race_probe.h"

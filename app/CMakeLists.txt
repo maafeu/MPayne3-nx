@@ -583,6 +583,7 @@ set(RENUT_SOURCES
     src/mpayne3_bound.cpp  # MPayne3-nx (2026-12-15): the triangles of a mesh bound near a point (cpu/hot/mp3_bound_natives.h)
     src/mpayne3_pose.cpp  # MPayne3-nx (2026-12-15): the animation poses' inner loops, several bones at once (cpu/hot/mp3_pose_natives.h)
     src/mpayne3_physics_guard.cpp  # MPayne3-nx (2026-12-13): a pair with a destroyed ragdoll collider skipped (cpu/hot/mp3_physics_guard.h)
+    src/mpayne3_crash_context.cpp  # MPayne3-nx (2026-12-29): the level and the time played at the top of rex_crash.log
     src/mpayne3_draw_through_physics.cpp  # MPayne3-nx (2026-12-15): the D3D thread plays on through the physics step (tools/mp3_patch_physics_flag.py)
     src/mpayne3_vis_census.cpp  # MPayne3-nx (2026-12-14): PC only, a diagnostic: the main thread's visibility items (mpayne3_vis_census)
     src/mpayne3_game_switches.cpp  # MPayne3-nx (2026-12-14): test runs only: the game's own RAGE switches (mpayne3_game_switches, empty)
@@ -1826,7 +1827,7 @@ if(REXGLUE_PLATFORM_SWITCH)
     rexglue_switch_add_nro(renut
         NAME "${RENUT_GAME_NAME}"  # port 193: set once, above
         AUTHOR "maafeu"
-        VERSION "0.2.1"
+        VERSION "0.2.2"
         ${RENUT_ICON_ARG})
 endif()
 
