@@ -13,7 +13,8 @@ build too (Vulkan), used for making and testing the Switch one.
 ## State
 
 - The whole story is there: 20 levels on two discs. A script has gone to each of the 193 places the story can be
-  continued from, on the PC in one session and on the console. **Nobody has played it from start to end yet.**
+  continued from, on the PC in one session and on the console, and the whole game has been played from start to end
+  without a problem.
 - Saves, autosaves and the change of disc work, between any two levels.
 - **Made for an even 30 fps in both modes.** Frame rates on a first-model Switch, with a forwarder and the clocks below, at the
   story's own checkpoints, 48 s each:
@@ -49,7 +50,7 @@ of the windows.
 - With a clock tool, about one docked start in seven comes up at the console's stock clocks although the tool has a
   profile for the game. The port notices and asks the tool for that profile again (`switch_clock_reassert`): such a start
   is slow for its first half minute only.
-- **Not tested**: multiplayer and its DLC, other Switch models, a whole play-through, and gyro aiming docked (in handheld it
+- **Not tested**: multiplayer and its DLC, other Switch models, and gyro aiming docked (in handheld it
   works with the Joy-Cons attached).
 - Above 720 lines (docked, only when chosen in the in-game menu) a few thin vertical lines can show.
 

@@ -470,6 +470,17 @@ REXCVAR_DEFINE_STRING(banjo_renut_smaa_after_ps, "981A6A58F2ABFA42", "Banjo/Enha
                       "banjo_renut_smaa: pixel shaders (16-digit hex hashes, comma separated) whose draw is the frame's "
                       "final composite; SMAA runs on its target right after it, once a frame. N&B: 981A6A58F2ABFA42, "
                       "the bloom and depth-of-field composite before the HUD (emulator trace of 2026-10-21)");
+// MPayne3-nx (2027-01-02, public issue 2: 30 to about 20 fps while painkillers work): Max Payne 3's last 3D pass is
+// fxaa.fxc's FXAAConsoleNoInterlace (8D42760B0383C0D8, the composite this port names), but while the game blends the frames
+// before over the picture (painkillers) it is that file's other program, FXAAConsoleInterlace (ABDA5669557D999B). Not
+// named, those frames counted as a menu's: after kMenuFrames of them the whole 3D was drawn at the display's height (720
+// lines against 396 to 504 in handheld: 2 to 3.3 times the pixels) until the effect ended. In the code and not only in the
+// settings: every installed mpayne3.toml has the list with the first shader alone, and an update replaces only the NRO.
+REXCVAR_DEFINE_BOOL(mpayne3_ghost_composite, true, "Banjo/Enhancements",
+                    "Max Payne 3: where banjo_renut_smaa_after_ps names the game's last 3D pass (8D42760B0383C0D8), its "
+                    "other program (ABDA5669557D999B, drawn while painkillers work) counts as well, so these frames keep "
+                    "the 3D's height. false: they are drawn at the display's height, as before. Read at start")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 // ssasr-nx (2026-12-01, for 1.0.1; the user: "make SMAA apply to 3d menu elements which it currently doesn"): composites
 // SMAA also follows that are not the gameplay frame's (the menus' own: SSASR's 3D menus composite with D6F2FBF7B8B8BD8C,
 // the race's shader with other constants). banjo_renut_smaa_after_ps also says which frames are gameplay (the internal
@@ -2755,7 +2766,14 @@ bool SmaaOn() {
 }
 int SmaaQuality() { return REXCVAR_GET(banjo_renut_smaa_quality); }
 double SmaaThreshold() { return REXCVAR_GET(banjo_renut_smaa_threshold); }
-std::string SmaaAfterPsList() { return REXCVAR_GET(banjo_renut_smaa_after_ps); }
+std::string SmaaAfterPsList() {
+  std::string list = REXCVAR_GET(banjo_renut_smaa_after_ps);
+  // MPayne3-nx (2027-01-02): see mpayne3_ghost_composite.
+  if (REXCVAR_GET(mpayne3_ghost_composite) && list.find("8D42760B0383C0D8") != std::string::npos &&
+      list.find("ABDA5669557D999B") == std::string::npos)
+    list += ",ABDA5669557D999B";
+  return list;
+}
 std::string CompositeAfterPsList() { return REXCVAR_GET(banjo_renut_composite_after_ps); }  // the user (2026-12-18)
 std::string UiFollowPsList() { return REXCVAR_GET(banjo_renut_ui_follow_ps); }              // the user (2026-12-18)
 int32_t CompositeMinWidth() { return REXCVAR_GET(banjo_renut_composite_min_width); }  // port 821
